@@ -194,3 +194,44 @@ Total até a fase D: aproximadamente 5 a 7 meses, solo. Aproximadamente, e depen
 ### Risco desta ordem
 
 Só aparece feedback real da instituição na fase E, depois de meses de trabalho. Mitigação **[Provável]**: mostrar uma demo curta (a fatia mínima de solicitações, ou aluno + secretaria) por volta do fim da fase B, sem esperar o resto.
+
+---
+
+## 10. Fluxo real das solicitações (implementado e testado no banco)
+
+Exemplo dado pelo autor: declaração de matrícula. A **secretaria é o centro**; o processo circula como ticket entre setores.
+
+```
+aluno solicita > secretaria abre o processo e preenche informações
+  > financeiro (aluno paga; financeiro confirma) > volta para a secretaria
+  > direção revisa e assina > volta para a secretaria > secretaria entrega ao aluno
+```
+
+Status: `solicitada`, `em_processo`, `aguardando_pagamento`, `pagamento_confirmado`, `aguardando_direcao`, `assinado`, `entregue`, mais `pendente_aluno`, `recusada` e `cancelada`.
+
+Regras (valem para site e apps, porque ficam no banco):
+
+- Etapas opcionais por tipo: sem taxa (valor 0) não passa pelo financeiro; sem assinatura da direção vai direto à entrega.
+- Cada setor só faz a sua transição: financeiro só confirma pagamento, direção só assina ou recusa, secretaria encaminha e entrega, aluno só cancela ou responde pendência.
+- Cada setor só enxerga o que já passou pela sua caixa. Direção e financeiro não veem solicitações que ainda não chegaram neles.
+- Carimbos automáticos (quem e quando): pagamento, assinatura, entrega, envio ao financeiro e à direção. Nenhum papel consegue editá-los.
+- Histórico de eventos por solicitação visível ao aluno. Auditoria geral visível só à direção e ao admin.
+
+Catálogo "Valores e Taxas" copiado da tela atual (29 itens). **[Suposição]** A coluna "exige assinatura da direção" foi preenchida por palpite (declarações, diploma, histórico, cancelamento, trancamento etc.). A direção deve definir o real.
+
+Pagamento: por enquanto o financeiro confirma manualmente. Boleto/PIX integrado fica para depois.
+
+### Como rodar a verificação local
+
+```bash
+npm install
+npm run db:check
+```
+
+Sobe um Postgres temporário, aplica as migrações, carrega os dados fictícios e roda ~50 testes de acesso e de fluxo. Não toca em banco real.
+
+### Ainda não existe
+
+- Site e apps (só pastas).
+- Armazenamento dos arquivos de entregas e anexos (hoje só o endereço do arquivo, fictício).
+- Regras testadas só num Postgres puro com `auth.uid()` simulado. Falta testar no Supabase de verdade.

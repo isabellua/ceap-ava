@@ -4,6 +4,6 @@
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
     "seed": "npm run generate -w @ceap/seed",
-    "db:check": "bash supabase/check.sh"
+    "db:check": "npm run seed && bash supabase/check.sh"
   }
 }

@@ -1,7 +1,7 @@
 -- Fase A: modelo de dados inicial (DADOS FICTICIOS). Revisar antes de uso real.
 create type papel as enum ('aluno','docente','secretaria','direcao','financeiro','admin');
 create type status_conferencia as enum ('lancado','conferido');
-create type status_solicitacao as enum ('aberta','em_analise','pendente_aluno','concluida','recusada');
+create type status_solicitacao as enum ('solicitada','em_processo','aguardando_pagamento','pagamento_confirmado','aguardando_direcao','assinado','entregue','pendente_aluno','recusada','cancelada');
 create type status_mensalidade as enum ('aberta','paga','atrasada','cancelada');
 
 -- Em producao Supabase, perfis.id referencia auth.users(id).
@@ -105,7 +105,7 @@ create table solicitacoes (
   aluno_id uuid not null references perfis(id),
   tipo text not null,                   -- ex.: declaracao, segunda_via, revisao_nota
   descricao text,
-  status status_solicitacao not null default 'aberta',
+  status status_solicitacao not null default 'solicitada',
   criado_em timestamptz not null default now()
 );
 
