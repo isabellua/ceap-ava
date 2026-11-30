@@ -138,3 +138,59 @@ Motivo **[Suposição]**: um módulo novo e sem dependência do legado é o úni
 3. Aluno acompanha por status e recebe push.
 4. Histórico completo (quem fez o quê e quando).
 5. Login de secretaria com senha individual e permissão por papel, nunca senha compartilhada.
+
+---
+
+## 9. Atualização: sistema completo com dados fictícios primeiro
+
+Decisão do autor: construir **tudo** com dados fictícios (integrações, divisões por papel, apps) e só depois fazer demo e transferência de dados reais. Assinatura eletrônica para substituir declarações físicas fica para o futuro.
+
+### Quem usa o quê
+
+| Papel | Site | App |
+|---|---|---|
+| Aluno | Sim **[Suposição]** | App Aluno |
+| Docente | Sim **[Suposição]** | App Docente |
+| Secretaria | Sim | Não |
+| Direção | Sim | Não |
+| Financeiro | Sim | Não |
+| Admin (TI) | Sim | Não |
+
+- Dois apps (Aluno e Docente), compartilhando o mesmo pacote de código base.
+- Um único site, com telas e permissões por papel.
+- Todos falam com a mesma API. Qualquer um pode ficar em manutenção sem derrubar os outros (flag por cliente).
+
+### Estrutura do repositório **[Suposição]**
+
+```
+apps/web              site (Next.js)
+apps/mobile-aluno     app do aluno (Expo)
+apps/mobile-docente   app do docente (Expo)
+packages/api-types    tipos compartilhados gerados do banco
+packages/seed         gerador de dados fictícios
+supabase/             migrações, regras de acesso (RLS), funções
+```
+
+### Dados fictícios
+
+- Fiel ao que se viu no AVA atual: período letivo (ex.: 20262), turma (ex.: 5ADN), sala (ex.: A-207), disciplinas, faltas por mês, mensalidades.
+- Gerador com semente fixa: mesmo comando gera sempre a mesma base, para testar e demonstrar.
+- **Regra:** nunca usar nome, CPF, e-mail ou foto de pessoa real. CPFs fictícios devem ser marcados como inválidos de propósito.
+- Esquema do legado é desconhecido **[Certo]**. Importar dados reais depois exigirá mapeamento do esquema antigo para o novo.
+
+### Fases (solo, estimativas **[Suposição]**)
+
+| Fase | Entrega | Estimativa |
+|---|---|---|
+| A | Modelo de dados, papéis, auditoria, gerador de dados fictícios | ~2 a 3 semanas |
+| B | Regras e API: acadêmico, frequência, notas, financeiro, solicitações | ~4 a 6 semanas |
+| C | Site por papel (aluno, docente, secretaria, direção, financeiro) | ~8 a 10 semanas |
+| D | App Aluno e App Docente (frequência offline) | ~6 a 8 semanas |
+| E | Demo com a instituição e importador de dados reais | depende da autorização |
+| F (futuro) | Assinatura eletrônica de declarações | validade legal: não tenho fonte verificada |
+
+Total até a fase D: aproximadamente 5 a 7 meses, solo. Aproximadamente, e depende de horas por semana.
+
+### Risco desta ordem
+
+Só aparece feedback real da instituição na fase E, depois de meses de trabalho. Mitigação **[Provável]**: mostrar uma demo curta (a fatia mínima de solicitações, ou aluno + secretaria) por volta do fim da fase B, sem esperar o resto.
