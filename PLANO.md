@@ -102,8 +102,39 @@ Marcos para piloto: fase 2 com uma turma (por exemplo, a sua) antes de abrir par
 
 ## 7. Perguntas abertas (responder antes da fase 1)
 
-1. Você tem vínculo com a instituição (NTI/TI) ou é projeto independente de aluno?
+1. ~~Vínculo com a instituição?~~ Respondido: **projeto independente de aluno**, sem vínculo com NTI/TI (SELOG/NTI nos favoritos são do estágio, não da faculdade).
 2. Quem pode autorizar acesso ao banco atual?
 3. Equipe: só você, ou mais gente?
 4. Telas de professor e financeiro: pode capturar prints?
 5. Quais documentos podem virar digitais com validade, e quais seguem em papel?
+
+---
+
+## 8. Atualização: projeto independente, processos 100% físicos
+
+Fatos informados: o projeto é independente (sem apoio da instituição). Tickets de solicitação, declarações, provas e até senhas da secretaria são físicos.
+
+Consequências:
+
+- **[Certo]** Sem acesso ao banco atual, não existe sincronização com o legado (seção 4 fica bloqueada até haver autorização). Dados reais de alunos não podem ser usados sem a instituição: LGPD e responsabilidade pessoal sua.
+- **[Provável]** O ponto de dor maior não é o AVA do aluno (que funciona), é o **fluxo físico**: solicitações, declarações, protocolos. Esse fluxo não tem sistema legado para integrar, ou seja, é terreno livre.
+- **[Provável]** Senhas físicas da secretaria são um risco de segurança real e um bom argumento de venda do projeto. Nunca registrar senhas reais neste repositório ou em conversa.
+
+### Nova ordem das fases
+
+| Fase | Entrega | Precisa da instituição? |
+|---|---|---|
+| 0a. Prova de conceito | Protótipo com **dados fictícios**: solicitação digital (ticket) do aluno, fila da secretaria, status, anexo | Não |
+| 0b. Apresentação | Demo para direção/coordenação e proposta de piloto com uma turma | Sim, para aprovar |
+| 1. Piloto | Módulo de solicitações em produção, só com autorização formal e termo de tratamento de dados | Sim |
+| 2 em diante | Aluno web, professor, financeiro, apps (seções 3 e 5), e integração com legado se houver acesso | Sim |
+
+Motivo **[Suposição]**: um módulo novo e sem dependência do legado é o único que um aluno consegue construir e demonstrar sozinho, e prova o valor antes de pedir acesso a dados.
+
+### Módulo de solicitações (MVP)
+
+1. Aluno abre solicitação (declaração, 2ª via, revisão de nota, etc.) pelo site ou app.
+2. Secretaria vê fila, muda status, anexa o documento.
+3. Aluno acompanha por status e recebe push.
+4. Histórico completo (quem fez o quê e quando).
+5. Login de secretaria com senha individual e permissão por papel, nunca senha compartilhada.
