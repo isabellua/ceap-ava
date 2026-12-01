@@ -155,6 +155,11 @@ const out = { periodos_letivos, cursos, disciplinas, salas, tipos_solicitacao, p
   aulas, frequencias, avaliacoes, notas, mensalidades, solicitacoes, atividades, entregas };
 
 const sql = [];
+// Teste local (Postgres puro): cria os usuarios de login minimos antes dos perfis.
+if (process.env.SEED_AUTH_STUB) {
+  const ids = JSON.stringify(perfis.map((p) => p.id));
+  sql.push(`insert into auth.users (id) select value::uuid from jsonb_array_elements_text('${ids}'::jsonb);`);
+}
 for (const t of ORDEM) {
   const rows = out[t];
   if (!rows.length) continue;

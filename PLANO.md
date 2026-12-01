@@ -253,3 +253,24 @@ Sobe um Postgres temporário, aplica as migrações, carrega os dados fictícios
 2. Carregar a base fictícia completa na nuvem por um script do lado do cliente (o gerador já produz `packages/seed/out/seed.sql`).
 3. Armazenamento de arquivos (entregas, anexos) com regras próprias.
 4. Site e apps.
+
+---
+
+## 12. Logins de teste criados (12/2026)
+
+Seis usuários no projeto Supabase, com e-mails fictícios `@ceap-ava.test`: `ti.admin`, `secretaria`, `financeiro`, `direcao`, `docente`, `aluno`. As senhas **não** ficam no repositório.
+
+- Migração 0005: `perfis.id` agora referencia `auth.users(id)`. Quem se cadastra sozinho não ganha perfil, então não enxerga nada.
+- Testado pela API pública (login real + consulta): admin altera as flags de manutenção, os demais não. Docente e aluno enxergam só o próprio perfil; admin, secretaria, financeiro e direção enxergam os 6.
+- Os usuários foram criados por SQL direto em `auth.users`/`auth.identities`, porque a ferramenta usada não tem a API de administração. Funcionou no login, mas para usuários reais o caminho certo é o painel do Supabase ou a API de administração.
+
+### Acesso de TI (admin)
+
+- Conta `ti.admin` existe para manutenção. **Conta compartilhada apaga a rastreabilidade**: a auditoria registra `ator_id`, então com uma conta só não se sabe qual pessoa de TI mexeu. Para uso real, criar uma conta nominal por pessoa de TI e desativar a genérica.
+- Antes de qualquer dado real: ativar MFA para admin, trocar a senha e **desligar o cadastro público** no painel do Supabase (Authentication, configuração de cadastro de novos usuários).
+
+### Ainda falta
+
+1. Carregar a base fictícia completa na nuvem, já ligada a estes usuários de teste.
+2. Armazenamento de arquivos (entregas, anexos).
+3. Site e apps.
