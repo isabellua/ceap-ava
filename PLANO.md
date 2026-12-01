@@ -299,3 +299,33 @@ Fonte: documento enviado pelo autor (página "Sistema de Avaliação"). Vale par
 4. **Exercícios do AVA (5 questões, 1,0 ponto)**: não sei se o sistema corrige sozinho ou se o docente lança a nota. Hoje o docente lança.
 5. **Cursos**: assumi 8 semestres para Ciências Contábeis. Preciso do número real, e da lista de cursos. Também não há "2ª chamada" na lista de taxas do AVA atual.
 6. Quando a nota da prova ainda não foi lançada, a NDA fica "em andamento". Atividades sem nota contam zero até lançar a prova.
+
+---
+
+## 14. Ajustes a partir do boletim real do AVA atual (período 20261)
+
+Fonte: prints do Boletim de Notas, Horário e Boletim de Frequência enviados pelo autor. Migração 0007.
+
+**Regras confirmadas pelas contas do boletim [Certo]:**
+
+- Cada NDA **sobe para o próximo múltiplo de 0,5** e tem teto de 10 (7,2 → 7,5; 7,6 e 7,8 → 8,0; 9,8 → 10; 10,3 e 10,25 → 10).
+- A 2ª NDA tem um item **Extra de 0,5** que o documento não citava. A 1ª NDA não tem.
+- **Parcial** = NDA1 + NDA2. **Resultado final** = Parcial / 2 (nota de 0 a 10, a entrada para o cálculo do CR). Ex.: 17,5 → 8,75.
+- Exercícios do AVA valem em frações de 0,2 (5 questões por exercício).
+- Só **uma** prova de 2ª chamada por aluno e disciplina, para substituir a prova perdida (informado pelo autor). O banco recusa a segunda.
+
+**Frequência:** a falta conta por aula de 50 minutos. Um dia pode ter 1 ou 2 aulas da mesma disciplina; perder só a primeira é 1 falta, perder as duas é 2. O banco recusa mais faltas do que aulas no dia. O horário passa a ter uma linha por aula de 50 min (19:10–20:00, 20:00–20:50, 21:00–21:50).
+
+**Visão `desempenho_aluno`** agora tem as mesmas colunas do boletim: prova, exercício, NDA1, interdisciplinar, prova, exercício, extra, NDA2, 2ª chamada, parcial, NDF, resultado final, mais faltas, frequência e situação.
+
+**Testado:** 87 verificações no total, incluindo as 5 linhas do boletim real do autor (NDA1, NDA2, parcial e resultado final iguais aos do AVA) e as bordas de frequência. Na nuvem, as linhas Gestão de Pessoas e Marketing e as duas recusas (2ª chamada dupla, falta acima das aulas do dia) passaram.
+
+### Dúvidas abertas
+
+1. **Resultado final com NDF**: o divisor 3 (`(NDA1 + NDA2 + NDF) / 3`, dando 6,0 na nota mínima) é **suposição**. Falta confirmar.
+2. **CR**: não confirmado pelo autor. O banco só entrega o resultado final de 0 a 10; o cálculo do CR (provavelmente ponderado por carga horária) fica para depois de confirmar.
+3. **Carga horária real** de cada disciplina em aulas de 50 min (a base fictícia usa 40 e 80). Falta saber se a carga oficial é em hora-aula ou hora-relógio.
+4. **Extra de 0,5**: o que é e quem concede?
+5. **Projeto de Extensão Interdisciplinar**: aparece no boletim só com "Parcial 0,00", sem NDAs. Como é avaliado?
+6. **2ª chamada nas duas NDAs ("multiplicada por 2")**: com uma única prova, como a nota entra? Ainda não modelado.
+7. Número de semestres de Ciências Contábeis (a base usa 8, suposição).

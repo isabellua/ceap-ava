@@ -7,7 +7,11 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const SEED = Number(process.env.SEED ?? 2026);
 faker.seed(SEED);
 const uuid = () => faker.string.uuid();
-const meio = (x) => Math.round(x * 2) / 2; // arredonda para multiplos de 0,5
+const rand = (min, max) => faker.number.float({ min, max });
+const duas = (x) => Math.round(x * 100) / 100;
+const meio = (x) => Math.round(x * 2) / 2; // multiplos de 0,5
+const subir = (x) => Math.ceil(duas(x) * 2) / 2; // sobe para o proximo multiplo de 0,5 (regra vista no boletim)
+const nda = (bruto) => Math.min(10, subir(bruto));
 
 const N_ALUNOS = Number(process.env.ALUNOS ?? 60);
 const N_DOCENTES = Number(process.env.DOCENTES ?? 8);
@@ -18,7 +22,7 @@ const cursos = [
   { id: 2, nome: 'Ciências Contábeis', semestres: 8, sigla: 'CCN' },
   { id: 3, nome: 'Direito', semestres: 10, sigla: 'DIN' },
 ];
-// [curso_id, nome, carga horaria em horas-aula (ficticia), semestre da turma]
+// [curso_id, nome, carga horaria em aulas de 50 min (FICTICIA), semestre da turma]
 const DISC = [
   [1, 'Logística', 80, 5], [1, 'Matemática Financeira', 40, 5], [1, 'Comércio Exterior', 40, 6],
   [1, 'Gestão Ambiental Empresarial', 40, 5], [1, 'Planejamento Estratégico', 80, 8],
@@ -68,9 +72,20 @@ const turmas = DISC.map(([curso_id, , , semestre], i) => {
   };
 });
 
-const horarios = turmas.map((t, i) => ({
-  id: i + 1, turma_id: t.id, dia_semana: faker.number.int({ min: 1, max: 5 }), inicio: '19:10', fim: '20:50',
-}));
+// Horario: uma linha por aula de 50 min. Uma disciplina pode ter 1 ou 2 aulas no mesmo dia.
+const SLOTS = [['19:10', '20:00'], ['20:00', '20:50'], ['21:00', '21:50']];
+const diaDaTurma = new Map();
+const aulasPorDia = new Map();
+const horarios = [];
+for (const t of turmas) {
+  const dia = faker.number.int({ min: 1, max: 5 });
+  const qtd = faker.helpers.weightedArrayElement([{ weight: 80, value: 2 }, { weight: 20, value: 1 }]);
+  diaDaTurma.set(t.id, dia);
+  aulasPorDia.set(t.id, qtd);
+  for (let s = 0; s < qtd; s++) {
+    horarios.push({ id: horarios.length + 1, turma_id: t.id, dia_semana: dia, inicio: SLOTS[s][0], fim: SLOTS[s][1] });
+  }
+}
 
 // Cada aluno e de um curso e cursa as turmas desse curso.
 const cursoDoAluno = new Map();
@@ -87,26 +102,29 @@ for (const a of alunos) {
   }
 }
 
+// Aulas semanais (16 encontros), no dia da semana da turma.
 const aulas = [];
 for (const t of turmas) {
-  for (const data of ['2026-08-10', '2026-09-14', '2026-10-19', '2026-11-16']) {
-    aulas.push({ id: aulas.length + 1, turma_id: t.id, data });
+  for (let k = 0; k < 16; k++) {
+    const data = new Date(Date.UTC(2026, 7, 10 + (diaDaTurma.get(t.id) - 1) + 7 * k)).toISOString().slice(0, 10);
+    aulas.push({ id: aulas.length + 1, turma_id: t.id, data, horas_aula: aulasPorDia.get(t.id) });
   }
 }
-// Faltas em horas-aula. Alguns alunos faltam demais (reprovacao por frequencia).
+// Faltas contam por aula de 50 min perdida. Alguns alunos abandonam (reprovacao por frequencia).
 const faltoso = new Set(matriculas.filter(() => faker.number.float({ min: 0, max: 1 }) < 0.06).map((m) => m.id));
 const frequencias = [];
 for (const m of matriculas) {
   for (const au of aulas.filter((x) => x.turma_id === m.turma_id)) {
+    const sorteio = faker.helpers.weightedArrayElement([
+      { weight: 88, value: 0 }, { weight: 7, value: 1 }, { weight: 5, value: 2 }]);
     frequencias.push({
       aula_id: au.id, aluno_id: m.aluno_id,
-      faltas: faltoso.has(m.id) ? 10
-        : faker.helpers.weightedArrayElement([{ weight: 85, value: 0 }, { weight: 12, value: 2 }, { weight: 3, value: 4 }]),
+      faltas: faltoso.has(m.id) ? au.horas_aula : Math.min(sorteio, au.horas_aula),
     });
   }
 }
 
-// Itens de avaliacao: copia do modelo NDA_NDF (supabase/migrations/0006_notas_nda.sql).
+// Itens de avaliacao: copia do modelo NDA_NDF (supabase/migrations/0006 e 0007).
 // O teste supabase/test/notas.sql confere que os dois nao divergem.
 const MODELO = [
   ['NDA1', 'prova', '1a NDA - Prova', 7], ['NDA1', 'atividade_ava', '1a NDA - Atividade AVA 1', 1],
@@ -116,11 +134,12 @@ const MODELO = [
   ['NDA2', 'projeto_interdisciplinar', '2a NDA - Projeto Interdisciplinar/Case', 3],
   ['NDF', 'prova', 'NDF - Prova final', 10],
   ['NDA1', 'segunda_chamada', '1a NDA - Prova de 2a chamada', 7], ['NDA2', 'segunda_chamada', '2a NDA - Prova de 2a chamada', 5],
+  ['NDA2', 'extra', '2a NDA - Extra', 0.5],
 ];
 const avaliacoes = [];
 for (const t of turmas.filter((x) => x.regime === 'NDA_NDF')) {
-  for (const [nda, tipo, nome, pontos_max] of MODELO) {
-    avaliacoes.push({ id: avaliacoes.length + 1, turma_id: t.id, nda, tipo, nome, pontos_max });
+  for (const [ndaItem, tipo, nome, pontos_max] of MODELO) {
+    avaliacoes.push({ id: avaliacoes.length + 1, turma_id: t.id, nda: ndaItem, tipo, nome, pontos_max });
   }
 }
 
@@ -130,40 +149,42 @@ for (const m of matriculas) {
   if (!itens.length) continue;
   const turma = turmas[m.turma_id - 1];
   const lancar = (item, valor) => notas.push({
-    id: notas.length + 1, avaliacao_id: item.id, aluno_id: m.aluno_id, versao: 1, valor,
+    id: notas.length + 1, avaliacao_id: item.id, aluno_id: m.aluno_id, versao: 1, valor: duas(valor),
     status: faker.helpers.arrayElement(['lancado', 'conferido']), lancado_por: turma.docente_id,
   });
-  const por = (nda, tipo) => itens.filter((i) => i.nda === nda && i.tipo === tipo);
+  const por = (n, tipo) => itens.filter((i) => i.nda === n && i.tipo === tipo);
   const emAndamento = faker.number.float({ min: 0, max: 1 }) < 0.1; // ainda sem notas da 2a NDA
-  const soma = { NDA1: 0, NDA2: 0 };
-  for (const nda of ['NDA1', 'NDA2']) {
-    if (nda === 'NDA2' && emAndamento) continue;
-    const [prova] = por(nda, 'prova');
-    const [segunda] = por(nda, 'segunda_chamada');
-    const faltou = faker.number.float({ min: 0, max: 1 }) < 0.1;
-    let pv;
-    if (faltou) { // prova regular zerada e 2a chamada lancada
-      lancar(prova, 0);
-      pv = meio(faker.number.float({ min: prova.pontos_max * 0.4, max: prova.pontos_max }));
-      lancar(segunda, pv);
-    } else {
-      pv = meio(faker.number.float({ min: prova.pontos_max * 0.3, max: prova.pontos_max }));
-      lancar(prova, pv);
+  // No maximo uma prova de 2a chamada por aluno e disciplina (regra informada).
+  const faltou = faker.number.float({ min: 0, max: 1 }) < 0.1 ? faker.helpers.arrayElement(['NDA1', 'NDA2']) : null;
+  const total = { NDA1: 0, NDA2: 0 };
+  for (const n of ['NDA1', 'NDA2']) {
+    if (n === 'NDA2' && emAndamento) continue;
+    const [prova] = por(n, 'prova');
+    const [segunda] = por(n, 'segunda_chamada');
+    const pv = meio(rand(prova.pontos_max * 0.3, prova.pontos_max));
+    if (faltou === n) lancar(segunda, pv); else lancar(prova, pv);
+    let bruto = pv;
+    for (const it of por(n, 'atividade_ava')) { // exercicio: 5 questoes de 0,2
+      const v = faker.number.int({ min: 2, max: 5 }) * 0.2;
+      lancar(it, v);
+      bruto += v;
     }
-    soma[nda] += pv;
-    for (const tipo of ['atividade_ava', 'projeto_interdisciplinar']) {
-      for (const it of por(nda, tipo)) {
-        const v = tipo === 'atividade_ava'
-          ? faker.helpers.arrayElement([0, 0.5, 1, 1]) : meio(faker.number.float({ min: 1, max: it.pontos_max }));
-        lancar(it, v);
-        soma[nda] += v;
-      }
+    for (const it of por(n, 'projeto_interdisciplinar')) {
+      const v = faker.helpers.arrayElement([3, 3, 2.5, 2]);
+      lancar(it, v);
+      bruto += v;
     }
+    for (const it of por(n, 'extra')) {
+      const v = faker.helpers.arrayElement([0.5, 0.5, 0.5, 0]);
+      lancar(it, v);
+      bruto += v;
+    }
+    total[n] = nda(bruto);
   }
-  const total = soma.NDA1 + soma.NDA2;
+  const soma = total.NDA1 + total.NDA2;
   const [ndf] = por('NDF', 'prova');
-  if (!emAndamento && total >= 10 && total < 14 && faker.number.float({ min: 0, max: 1 }) < 0.8) {
-    lancar(ndf, meio(faker.number.float({ min: 2, max: 10 })));
+  if (!emAndamento && soma >= 10 && soma < 14 && faker.number.float({ min: 0, max: 1 }) < 0.8) {
+    lancar(ndf, meio(rand(2, 10)));
   }
 }
 
