@@ -6,3 +6,5 @@ node_modules/
 .expo/
 dist/
 packages/seed/out/
+next-env.d.ts
+*.tsbuildinfo

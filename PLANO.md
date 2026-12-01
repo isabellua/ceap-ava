@@ -362,3 +362,24 @@ Testes: 98 verificações locais passaram; na nuvem, os casos novos (NDF 10, pro
 - **Para o site:** a API devolve no máximo 1.000 linhas por consulta; a tela precisa paginar ou filtrar por aluno e turma.
 - **Rodar de novo:** o arquivo recusa rodar se já houver cursos. Para recarregar, limpar as tabelas antes.
 - 98 verificações locais continuam passando.
+
+---
+
+## 17. Site: portal do aluno (primeira entrega)
+
+`apps/web`: Next.js 16, Tailwind 4, Supabase (login e leitura com a sessão do usuário), Phosphor Bold e fonte Sora. Segue o guia de marca "CEAP: extensão digital" (cores, tipografia, raio de 8 px, faixa verde, logo em selo branco). Detalhes e como rodar em `apps/web/README.md`.
+
+**Telas:** entrar, painel, notas (boletim com NDA1, NDA2, parcial, NDF e resultado final), frequência (limite de faltas e faltas por mês), horário (aulas seguidas juntas), mensalidades e solicitações (lista, nova com taxa à vista, andamento por setor, cancelar).
+
+**Verificado no navegador, com o login `aluno@` na nuvem:** proteção de rota (sem login vai para /login), senha errada mostra erro e mantém o e-mail, login, criar solicitação, ver o andamento, cancelar, sair, nenhum erro de console. Celular e computador. Perfis que não são de aluno (secretaria, TI) veem um aviso em vez do portal.
+
+**Decisões:**
+- Sem vermelho: a paleta não tem. Problema aparece como selo preto com ícone e texto; bom em verde; atenção em amarelo.
+- Sem modo escuro: o guia não define paleta escura, e inventá-la quebraria a marca. Fica como decisão aberta.
+- O site não filtra dados: quem decide o que o aluno vê são as regras do banco.
+- Pagamento online não existe ainda: a tela de mensalidades diz isso e orienta pagar no financeiro.
+
+**Falta para o aluno:** Aulas, Exercícios e atividades com entrega de arquivos (depende do armazenamento), Calendário acadêmico, Biblioteca, responder pendência da secretaria, e nomes do catálogo de taxas vindos da instituição.
+**Falta no site:** telas de docente, secretaria, direção, financeiro e TI.
+
+**Observação técnica:** o servidor do site precisa de `NODE_USE_ENV_PROXY=1` apenas neste ambiente de desenvolvimento em nuvem (rede com proxy). Não vale para produção na Vercel.
