@@ -349,3 +349,16 @@ Fonte: prints do Boletim de Notas, Horário e Boletim de Frequência enviados pe
 5. **Dois últimos semestres de cada curso**: regime de avaliação diferente, ainda a levantar.
 
 Testes: 98 verificações locais passaram; na nuvem, os casos novos (NDF 10, projeto de extensão, extra com e sem justificativa por docente, direção e secretaria) passaram numa transação desfeita.
+
+---
+
+## 16. Base fictícia carregada na nuvem
+
+- **Fonte única:** `supabase/seed/seed.sql`, em SQL, determinística. Substitui o gerador em JavaScript (`packages/seed`, removido), que era grande demais para passar pela ferramenta do Supabase e podia divergir do modelo. Os itens de avaliação agora vêm direto de `modelos_avaliacao`, então não há mais cópia para divergir.
+- **Conteúdo:** 3 cursos, 12 disciplinas, 72 perfis (60 alunos, 8 docentes e 4 setores), 280 matrículas, 1.343 notas, 24 processos com histórico coerente, 300 mensalidades, 24 atividades, 350 entregas. Frequência guarda só as faltas (sem linha = presente).
+- **Logins de teste ligados:** `aluno@` é o aluno 1 (Administração, com notas, faltas, mensalidades e 2 processos); `docente@` é o docente 1 (2 turmas); os 4 de equipe (secretaria, direção, financeiro, TI) são os primeiros de cada setor. Os demais 66 usuários são fictícios e sem senha: não conseguem entrar.
+- **Verificado com os logins reais** (API pública): aluno vê 6 perfis (ele e os 5 docentes dele), 29 notas e 2 processos; docente vê 49 perfis; financeiro vê 0 notas e só os 15 processos que passaram pela caixa dele; direção vê 6 processos; só direção e TI leem a auditoria.
+- **Situações geradas:** aprovado direto, aprovado e reprovado na NDF, apto à NDF, em andamento, reprovado por frequência, sem nota própria (projeto de extensão) e regra a definir (dois últimos semestres).
+- **Para o site:** a API devolve no máximo 1.000 linhas por consulta; a tela precisa paginar ou filtrar por aluno e turma.
+- **Rodar de novo:** o arquivo recusa rodar se já houver cursos. Para recarregar, limpar as tabelas antes.
+- 98 verificações locais continuam passando.

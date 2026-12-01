@@ -1,9 +1,11 @@
 {
   "name": "ceap-ava",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "seed": "npm run generate -w @ceap/seed",
-    "db:check": "SEED_AUTH_STUB=1 npm run seed && bash supabase/check.sh"
+    "db:check": "bash supabase/check.sh"
   }
 }
