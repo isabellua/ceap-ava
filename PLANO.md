@@ -235,3 +235,21 @@ Sobe um Postgres temporário, aplica as migrações, carrega os dados fictícios
 - Site e apps (só pastas).
 - Armazenamento dos arquivos de entregas e anexos (hoje só o endereço do arquivo, fictício).
 - Regras testadas só num Postgres puro com `auth.uid()` simulado. Falta testar no Supabase de verdade.
+
+---
+
+## 11. Projeto Supabase criado
+
+- Projeto `ceap-ava` na região São Paulo (`sa-east-1`), organização pessoal do autor. Referência: `aqzkdttccvtdmnvbatwj`.
+- Migrações 0001 a 0004 aplicadas. Banco **vazio** (só o schema e as 3 linhas de `client_flags`).
+- **As 52 verificações de acesso e fluxo passaram no Supabase de verdade**, com uma base mínima fictícia dentro de uma transação desfeita ao final. Nada ficou no banco.
+- Linter de segurança do Supabase: 0 avisos (depois da migração 0004, que move as funções auxiliares para o schema `private`).
+- Linter de desempenho: 3 tipos de aviso, adiados por ainda não haver dados: chaves estrangeiras sem índice (22), `auth.uid()` sem `select` nas policies (12) e várias policies permissivas na mesma tabela (25). Tratar antes de carregar volume.
+- Chaves (anon, service role) **não** ficam no repositório. Quando o site existir, entram em `.env` local (já ignorado pelo git).
+
+### Ainda falta
+
+1. `perfis.id` ainda não referencia `auth.users`. Falta criar o vínculo e o fluxo de criação de usuário (login real).
+2. Carregar a base fictícia completa na nuvem por um script do lado do cliente (o gerador já produz `packages/seed/out/seed.sql`).
+3. Armazenamento de arquivos (entregas, anexos) com regras próprias.
+4. Site e apps.
