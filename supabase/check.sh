@@ -18,3 +18,4 @@ q -f "$HERE/../packages/seed/out/seed.sql"
 q -c "truncate audit_log; truncate solicitacao_eventos;"
 echo "dados ficticios carregados"
 q -f "$HERE/test/rls.sql" 2>&1 | sed -e 's/^psql:[^ ]* NOTICE:  //' -e 's/^NOTICE:  //'
+q -f "$HERE/test/notas.sql" 2>&1 | sed -e 's/^psql:[^ ]* NOTICE:  //' -e 's/^NOTICE:  //'

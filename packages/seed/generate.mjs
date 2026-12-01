@@ -7,16 +7,25 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const SEED = Number(process.env.SEED ?? 2026);
 faker.seed(SEED);
 const uuid = () => faker.string.uuid();
+const meio = (x) => Math.round(x * 2) / 2; // arredonda para multiplos de 0,5
 
 const N_ALUNOS = Number(process.env.ALUNOS ?? 60);
 const N_DOCENTES = Number(process.env.DOCENTES ?? 8);
 
-const cursos = [{ id: 1, nome: 'Administração' }, { id: 2, nome: 'Ciências Contábeis' }];
-const nomesDisc = [
-  [1, 'Logística'], [1, 'Matemática Financeira'], [1, 'Comércio Exterior'],
-  [1, 'Gestão Ambiental Empresarial'], [2, 'Contabilidade Geral'], [2, 'Métodos Quantitativos Aplicados'],
+// Semestres: Administracao 8 e Direito 10 (informado). Contabeis 8: [Suposicao], confirmar.
+const cursos = [
+  { id: 1, nome: 'Administração', semestres: 8, sigla: 'ADN' },
+  { id: 2, nome: 'Ciências Contábeis', semestres: 8, sigla: 'CCN' },
+  { id: 3, nome: 'Direito', semestres: 10, sigla: 'DIN' },
 ];
-const disciplinas = nomesDisc.map(([curso_id, nome], i) => ({ id: i + 1, curso_id, nome }));
+// [curso_id, nome, carga horaria em horas-aula (ficticia), semestre da turma]
+const DISC = [
+  [1, 'Logística', 80, 5], [1, 'Matemática Financeira', 40, 5], [1, 'Comércio Exterior', 40, 6],
+  [1, 'Gestão Ambiental Empresarial', 40, 5], [1, 'Planejamento Estratégico', 80, 8],
+  [2, 'Contabilidade Geral', 80, 5], [2, 'Métodos Quantitativos Aplicados', 40, 5],
+  [3, 'Direito Civil III', 80, 8], [3, 'Direito Processual Civil II', 80, 9], [3, 'Estágio Supervisionado', 40, 10],
+];
+const disciplinas = DISC.map(([curso_id, nome, carga_horaria_aulas], i) => ({ id: i + 1, curso_id, nome, carga_horaria_aulas }));
 const periodos_letivos = [{ codigo: '20262', inicio: '2026-08-03', fim: '2026-12-18' }];
 const salas = ['A-207', 'A-213', 'B-101'].map((codigo) => ({ codigo }));
 
@@ -48,21 +57,33 @@ const alunos = Array.from({ length: N_ALUNOS }, () => pessoa('aluno'));
 const perfis = [...equipe, ...docentes, ...alunos];
 const idDe = (papel) => equipe.find((e) => e.papel === papel).id;
 
-const turmas = disciplinas.map((d, i) => ({
-  id: i + 1, periodo: '20262', disciplina_id: d.id,
-  codigo: `5${d.curso_id === 1 ? 'ADN' : 'CCN'}`,
-  sala: faker.helpers.arrayElement(salas).codigo,
-  docente_id: docentes[i % docentes.length].id,
-}));
+// Regime NDA/NDF vale ate dois semestres antes do ultimo do curso; depois disso a regra ainda nao foi cadastrada.
+const turmas = DISC.map(([curso_id, , , semestre], i) => {
+  const curso = cursos.find((c) => c.id === curso_id);
+  return {
+    id: i + 1, periodo: '20262', disciplina_id: i + 1, codigo: `${semestre}${curso.sigla}`, semestre,
+    regime: semestre <= curso.semestres - 2 ? 'NDA_NDF' : null,
+    sala: faker.helpers.arrayElement(salas).codigo,
+    docente_id: docentes[i % docentes.length].id,
+  };
+});
 
 const horarios = turmas.map((t, i) => ({
   id: i + 1, turma_id: t.id, dia_semana: faker.number.int({ min: 1, max: 5 }), inicio: '19:10', fim: '20:50',
 }));
 
+// Cada aluno e de um curso e cursa as turmas desse curso.
+const cursoDoAluno = new Map();
+for (const a of alunos) {
+  cursoDoAluno.set(a.id, faker.helpers.weightedArrayElement([
+    { weight: 50, value: 1 }, { weight: 25, value: 2 }, { weight: 25, value: 3 }]));
+}
 const matriculas = [];
 for (const a of alunos) {
-  for (const t of faker.helpers.arrayElements(turmas, { min: 4, max: 5 })) {
-    matriculas.push({ id: matriculas.length + 1, aluno_id: a.id, turma_id: t.id });
+  for (const t of turmas) {
+    if (disciplinas[t.disciplina_id - 1].curso_id === cursoDoAluno.get(a.id)) {
+      matriculas.push({ id: matriculas.length + 1, aluno_id: a.id, turma_id: t.id });
+    }
   }
 }
 
@@ -72,29 +93,77 @@ for (const t of turmas) {
     aulas.push({ id: aulas.length + 1, turma_id: t.id, data });
   }
 }
+// Faltas em horas-aula. Alguns alunos faltam demais (reprovacao por frequencia).
+const faltoso = new Set(matriculas.filter(() => faker.number.float({ min: 0, max: 1 }) < 0.06).map((m) => m.id));
 const frequencias = [];
 for (const m of matriculas) {
   for (const au of aulas.filter((x) => x.turma_id === m.turma_id)) {
     frequencias.push({
       aula_id: au.id, aluno_id: m.aluno_id,
-      faltas: faker.helpers.weightedArrayElement([{ weight: 85, value: 0 }, { weight: 12, value: 2 }, { weight: 3, value: 4 }]),
+      faltas: faltoso.has(m.id) ? 10
+        : faker.helpers.weightedArrayElement([{ weight: 85, value: 0 }, { weight: 12, value: 2 }, { weight: 3, value: 4 }]),
     });
   }
 }
 
-const avaliacoes = turmas.flatMap((t) => [
-  { id: t.id * 2 - 1, turma_id: t.id, nome: 'AV1', peso: 1 },
-  { id: t.id * 2, turma_id: t.id, nome: 'AV2', peso: 1 },
-]);
+// Itens de avaliacao: copia do modelo NDA_NDF (supabase/migrations/0006_notas_nda.sql).
+// O teste supabase/test/notas.sql confere que os dois nao divergem.
+const MODELO = [
+  ['NDA1', 'prova', '1a NDA - Prova', 7], ['NDA1', 'atividade_ava', '1a NDA - Atividade AVA 1', 1],
+  ['NDA1', 'atividade_ava', '1a NDA - Atividade AVA 2', 1], ['NDA1', 'atividade_ava', '1a NDA - Atividade AVA 3', 1],
+  ['NDA2', 'prova', '2a NDA - Prova', 5], ['NDA2', 'atividade_ava', '2a NDA - Atividade AVA 1', 1],
+  ['NDA2', 'atividade_ava', '2a NDA - Atividade AVA 2', 1],
+  ['NDA2', 'projeto_interdisciplinar', '2a NDA - Projeto Interdisciplinar/Case', 3],
+  ['NDF', 'prova', 'NDF - Prova final', 10],
+  ['NDA1', 'segunda_chamada', '1a NDA - Prova de 2a chamada', 7], ['NDA2', 'segunda_chamada', '2a NDA - Prova de 2a chamada', 5],
+];
+const avaliacoes = [];
+for (const t of turmas.filter((x) => x.regime === 'NDA_NDF')) {
+  for (const [nda, tipo, nome, pontos_max] of MODELO) {
+    avaliacoes.push({ id: avaliacoes.length + 1, turma_id: t.id, nda, tipo, nome, pontos_max });
+  }
+}
+
 const notas = [];
 for (const m of matriculas) {
-  for (const av of avaliacoes.filter((x) => x.turma_id === m.turma_id)) {
-    notas.push({
-      id: notas.length + 1, avaliacao_id: av.id, aluno_id: m.aluno_id, versao: 1,
-      valor: faker.number.float({ min: 3, max: 10, fractionDigits: 1 }),
-      status: faker.helpers.arrayElement(['lancado', 'conferido']),
-      lancado_por: turmas.find((t) => t.id === m.turma_id).docente_id,
-    });
+  const itens = avaliacoes.filter((a) => a.turma_id === m.turma_id);
+  if (!itens.length) continue;
+  const turma = turmas[m.turma_id - 1];
+  const lancar = (item, valor) => notas.push({
+    id: notas.length + 1, avaliacao_id: item.id, aluno_id: m.aluno_id, versao: 1, valor,
+    status: faker.helpers.arrayElement(['lancado', 'conferido']), lancado_por: turma.docente_id,
+  });
+  const por = (nda, tipo) => itens.filter((i) => i.nda === nda && i.tipo === tipo);
+  const emAndamento = faker.number.float({ min: 0, max: 1 }) < 0.1; // ainda sem notas da 2a NDA
+  const soma = { NDA1: 0, NDA2: 0 };
+  for (const nda of ['NDA1', 'NDA2']) {
+    if (nda === 'NDA2' && emAndamento) continue;
+    const [prova] = por(nda, 'prova');
+    const [segunda] = por(nda, 'segunda_chamada');
+    const faltou = faker.number.float({ min: 0, max: 1 }) < 0.1;
+    let pv;
+    if (faltou) { // prova regular zerada e 2a chamada lancada
+      lancar(prova, 0);
+      pv = meio(faker.number.float({ min: prova.pontos_max * 0.4, max: prova.pontos_max }));
+      lancar(segunda, pv);
+    } else {
+      pv = meio(faker.number.float({ min: prova.pontos_max * 0.3, max: prova.pontos_max }));
+      lancar(prova, pv);
+    }
+    soma[nda] += pv;
+    for (const tipo of ['atividade_ava', 'projeto_interdisciplinar']) {
+      for (const it of por(nda, tipo)) {
+        const v = tipo === 'atividade_ava'
+          ? faker.helpers.arrayElement([0, 0.5, 1, 1]) : meio(faker.number.float({ min: 1, max: it.pontos_max }));
+        lancar(it, v);
+        soma[nda] += v;
+      }
+    }
+  }
+  const total = soma.NDA1 + soma.NDA2;
+  const [ndf] = por('NDF', 'prova');
+  if (!emAndamento && total >= 10 && total < 14 && faker.number.float({ min: 0, max: 1 }) < 0.8) {
+    lancar(ndf, meio(faker.number.float({ min: 2, max: 10 })));
   }
 }
 
@@ -147,12 +216,13 @@ for (const m of matriculas) {
   }
 }
 
+const cursosBanco = cursos.map(({ id, nome, semestres }) => ({ id, nome, semestres }));
 const ORDEM = ['periodos_letivos', 'cursos', 'disciplinas', 'salas', 'tipos_solicitacao', 'perfis', 'turmas', 'matriculas',
   'horarios', 'aulas', 'frequencias', 'avaliacoes', 'notas', 'mensalidades', 'solicitacoes', 'atividades', 'entregas'];
 const COM_SERIAL = ['cursos', 'disciplinas', 'tipos_solicitacao', 'turmas', 'matriculas', 'horarios', 'aulas',
   'avaliacoes', 'notas', 'mensalidades', 'solicitacoes', 'atividades', 'entregas'];
-const out = { periodos_letivos, cursos, disciplinas, salas, tipos_solicitacao, perfis, turmas, matriculas, horarios,
-  aulas, frequencias, avaliacoes, notas, mensalidades, solicitacoes, atividades, entregas };
+const out = { periodos_letivos, cursos: cursosBanco, disciplinas, salas, tipos_solicitacao, perfis, turmas, matriculas,
+  horarios, aulas, frequencias, avaliacoes, notas, mensalidades, solicitacoes, atividades, entregas };
 
 const sql = [];
 // Teste local (Postgres puro): cria os usuarios de login minimos antes dos perfis.

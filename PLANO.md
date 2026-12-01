@@ -274,3 +274,28 @@ Seis usuários no projeto Supabase, com e-mails fictícios `@ceap-ava.test`: `ti
 1. Carregar a base fictícia completa na nuvem, já ligada a estes usuários de teste.
 2. Armazenamento de arquivos (entregas, anexos).
 3. Site e apps.
+
+---
+
+## 13. Sistema de avaliação (NDA/NDF), modelado a partir do documento do CEAP
+
+Fonte: documento enviado pelo autor (página "Sistema de Avaliação"). Vale para cada curso **até dois semestres antes do último** (Administração, 8 semestres: até o 6º; Direito, 10 semestres: até o 8º). Os regimes dos dois últimos semestres ainda estão sendo levantados: essas turmas ficam com `regime` vazio e a situação aparece como `regra_a_definir`, sem inventar nota.
+
+**Regras do documento [Certo]:**
+
+- 3 avaliações por disciplina, 10 pontos cada. 1ª NDA: prova 7 + 3 atividades AVA de 1,0. 2ª NDA: prova 5 + 2 atividades AVA de 1,0 + Projeto Interdisciplinar/Case 3. NDF: prova 10.
+- 2ª chamada: vale 7 (1ª NDA) ou 5 (2ª NDA), somada aos pontos de AVA/Interdisciplinar. Não existe para NDF.
+- Soma das NDAs ≥ 14 e frequência ≥ 75%: aprovação direta. Soma entre 10 e 14: faz NDF e precisa de 18 no total (a tabela do documento é exatamente 18 menos a soma). Soma < 10 ou frequência < 75%: reprovado.
+
+**No banco (migração 0006):** tabelas `regimes_avaliacao` (limites 75%, 14, 10, 18) e `modelos_avaliacao` (itens de cada regime), `avaliacoes` com NDA, tipo e pontos máximos, nota nunca acima do máximo do item, e a visão `desempenho_aluno` que calcula NDA1, NDA2, soma, NDF, frequência, nota necessária na NDF e situação. Site e apps leem essa visão; a regra fica em um lugar só.
+
+**Testado:** 24 verificações novas, incluindo todas as linhas da tabela do documento (soma 10 a 13,5) e as bordas (14, 9,5, 75% exato). Na nuvem, um teste rápido nos mesmos casos passou.
+
+### Suposições minhas e dúvidas abertas
+
+1. **Média final**: o campo está em branco no documento. Não calculei. Preciso da fórmula.
+2. **2ª chamada nas duas NDAs ("multiplicada por 2")**: não está claro como a nota da prova única entra. Hoje não modelei o multiplicador.
+3. **Frequência**: assumi faltas em horas-aula (um encontro = 2 faltas, como no AVA atual) e carga horária por disciplina (40 e 80 na base fictícia). Preciso da carga real e da unidade.
+4. **Exercícios do AVA (5 questões, 1,0 ponto)**: não sei se o sistema corrige sozinho ou se o docente lança a nota. Hoje o docente lança.
+5. **Cursos**: assumi 8 semestres para Ciências Contábeis. Preciso do número real, e da lista de cursos. Também não há "2ª chamada" na lista de taxas do AVA atual.
+6. Quando a nota da prova ainda não foi lançada, a NDA fica "em andamento". Atividades sem nota contam zero até lançar a prova.

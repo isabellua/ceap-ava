@@ -26,7 +26,8 @@ declare
   v_exp bigint; v_sol int; v_tp_decl int; v_t1 int; v_t2 int;
   v_av int; v_ativ int; v_nota bigint; v_status text;
 begin
-  select aluno_id, turma_id into v_aluno, v_turma from matriculas order by id limit 1;
+  select m.aluno_id, m.turma_id into v_aluno, v_turma from matriculas m
+    where exists (select 1 from avaliacoes a where a.turma_id = m.turma_id) order by m.id limit 1;
   select docente_id into v_doc from turmas where id = v_turma;
   select id into v_doc2 from perfis where papel = 'docente' and id <> v_doc order by id limit 1;
   select id into v_aluno2 from perfis p where papel = 'aluno' and id <> v_aluno
@@ -140,13 +141,13 @@ begin
   select count(distinct m.aluno_id) into v_exp from matriculas m join turmas t on t.id = m.turma_id where t.docente_id = v_doc;
   perform t.as(v_doc);
   perform t.ok('docente ve so alunos das proprias turmas', (select count(*) from perfis where papel = 'aluno') = v_exp);
-  insert into notas (avaliacao_id, aluno_id, versao, valor, lancado_por) values (v_av, v_aluno, 2, 9.5, v_doc);
+  insert into notas (avaliacao_id, aluno_id, versao, valor, lancado_por) values (v_av, v_aluno, 2, 6.5, v_doc);
   perform t.ok('docente lanca nova versao de nota', true);
   perform t.as(v_doc2);
   perform t.fails('outro docente nao lanca nota nessa turma', format('insert into notas (avaliacao_id, aluno_id, versao, valor, lancado_por) values (%s, %L, 3, 1, %L)', v_av, v_aluno, v_doc2));
   perform t.fails('outro docente nao publica atividade nessa turma', format('insert into atividades (turma_id, titulo, prazo) values (%s, ''x'', now() + interval ''7 days'')', v_turma));
   perform t.as(v_aluno);
-  perform t.ok('aluno ve a ultima versao da nota', (select valor = 9.5 from notas_atuais where avaliacao_id = v_av));
+  perform t.ok('aluno ve a ultima versao da nota', (select valor = 6.5 from notas_atuais where avaliacao_id = v_av));
 
   perform t.as(v_doc);
   insert into atividades (turma_id, titulo, prazo, criado_por) values (v_turma, 'Trabalho teste', now() + interval '7 days', v_doc) returning id into v_ativ;
