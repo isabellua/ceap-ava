@@ -24,7 +24,7 @@ declare
   v_aluno uuid; v_aluno2 uuid; v_turma int; v_doc uuid; v_doc2 uuid;
   v_sec uuid; v_dir uuid; v_fin uuid; v_adm uuid;
   v_exp bigint; v_sol int; v_tp_decl int; v_t1 int; v_t2 int;
-  v_av int; v_ativ int; v_nota bigint; v_status text;
+  v_av int; v_ativ int; v_nota bigint; v_status text; v_extra int;
 begin
   select m.aluno_id, m.turma_id into v_aluno, v_turma from matriculas m
     where exists (select 1 from avaliacoes a where a.turma_id = m.turma_id) order by m.id limit 1;
@@ -161,6 +161,28 @@ begin
   perform t.ok('docente ve a entrega do aluno', (select count(*) from entregas where atividade_id = v_ativ) = 1);
   perform t.as(v_doc2);
   perform t.ok('outro docente nao ve a entrega', (select count(*) from entregas where atividade_id = v_ativ) = 0);
+
+  -- ===== PONTO EXTRA: raro, so professor da turma ou direcao, com justificativa =====
+  select id into v_extra from avaliacoes where turma_id = v_turma and tipo = 'extra';
+  perform t.as(v_doc);
+  perform t.fails('extra sem justificativa e recusado', format(
+    'insert into notas (avaliacao_id, aluno_id, versao, valor, lancado_por) values (%s, %L, (select coalesce(max(versao),0)+1 from notas where avaliacao_id = %s and aluno_id = %L), 0.5, %L)',
+    v_extra, v_aluno, v_extra, v_aluno, v_doc));
+  insert into notas (avaliacao_id, aluno_id, versao, valor, lancado_por, justificativa)
+    values (v_extra, v_aluno, (select coalesce(max(versao),0)+1 from notas where avaliacao_id = v_extra and aluno_id = v_aluno), 0.5, v_doc, 'Caso particular');
+  perform t.ok('professor da turma concede extra com justificativa', true);
+  perform t.as(v_dir);
+  insert into notas (avaliacao_id, aluno_id, versao, valor, lancado_por, justificativa)
+    values (v_extra, v_aluno, (select coalesce(max(versao),0)+1 from notas where avaliacao_id = v_extra and aluno_id = v_aluno), 0.5, v_dir, 'Decisao da direcao');
+  perform t.ok('direcao concede extra com justificativa', true);
+  perform t.fails('direcao nao lanca prova, so extra', format(
+    'insert into notas (avaliacao_id, aluno_id, versao, valor, lancado_por) values (%s, %L, 90, 5, %L)', v_av, v_aluno, v_dir));
+  perform t.as(v_sec);
+  perform t.fails('secretaria nao concede extra', format(
+    'insert into notas (avaliacao_id, aluno_id, versao, valor, lancado_por, justificativa) values (%s, %L, 91, 0.5, %L, ''x'')', v_extra, v_aluno, v_sec));
+  perform t.as(v_aluno);
+  perform t.fails('aluno nao concede extra a si mesmo', format(
+    'insert into notas (avaliacao_id, aluno_id, versao, valor, lancado_por, justificativa) values (%s, %L, 92, 0.5, %L, ''x'')', v_extra, v_aluno, v_aluno));
 
   -- ===== FINANCEIRO: valores =====
   perform t.as(v_fin);

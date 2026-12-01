@@ -28,6 +28,7 @@ const DISC = [
   [1, 'Gestão Ambiental Empresarial', 40, 5], [1, 'Planejamento Estratégico', 80, 8],
   [2, 'Contabilidade Geral', 80, 5], [2, 'Métodos Quantitativos Aplicados', 40, 5],
   [3, 'Direito Civil III', 80, 8], [3, 'Direito Processual Civil II', 80, 9], [3, 'Estágio Supervisionado', 40, 10],
+  [1, 'Projeto de Extensão Interdisciplinar 5', 40, 5], [3, 'Projeto de Extensão Interdisciplinar 7', 40, 7],
 ];
 const disciplinas = DISC.map(([curso_id, nome, carga_horaria_aulas], i) => ({ id: i + 1, curso_id, nome, carga_horaria_aulas }));
 const periodos_letivos = [{ codigo: '20262', inicio: '2026-08-03', fim: '2026-12-18' }];
@@ -66,7 +67,9 @@ const turmas = DISC.map(([curso_id, , , semestre], i) => {
   const curso = cursos.find((c) => c.id === curso_id);
   return {
     id: i + 1, periodo: '20262', disciplina_id: i + 1, codigo: `${semestre}${curso.sigla}`, semestre,
-    regime: semestre <= curso.semestres - 2 ? 'NDA_NDF' : null,
+    // Projeto de Extensao Interdisciplinar nao tem NDA proprio (so frequencia).
+    regime: semestre <= curso.semestres - 2
+      ? (DISC[i][1].startsWith('Projeto de Extensão') ? 'PROJETO_EXTENSAO' : 'NDA_NDF') : null,
     sala: faker.helpers.arrayElement(salas).codigo,
     docente_id: docentes[i % docentes.length].id,
   };
@@ -139,7 +142,13 @@ const MODELO = [
 const avaliacoes = [];
 for (const t of turmas.filter((x) => x.regime === 'NDA_NDF')) {
   for (const [ndaItem, tipo, nome, pontos_max] of MODELO) {
-    avaliacoes.push({ id: avaliacoes.length + 1, turma_id: t.id, nda: ndaItem, tipo, nome, pontos_max });
+    const projeto = tipo === 'projeto_interdisciplinar'; // formato e modalidade: a criterio do professor
+    avaliacoes.push({
+      id: avaliacoes.length + 1, turma_id: t.id, nda: ndaItem, tipo, nome, pontos_max,
+      formato: projeto ? faker.helpers.arrayElement(['apresentacao', 'artigo', 'outro']) : null,
+      modalidade: projeto ? faker.helpers.arrayElement(['individual', 'grupo']) : null,
+      descricao: null,
+    });
   }
 }
 
@@ -148,9 +157,9 @@ for (const m of matriculas) {
   const itens = avaliacoes.filter((a) => a.turma_id === m.turma_id);
   if (!itens.length) continue;
   const turma = turmas[m.turma_id - 1];
-  const lancar = (item, valor) => notas.push({
+  const lancar = (item, valor, justificativa = null) => notas.push({
     id: notas.length + 1, avaliacao_id: item.id, aluno_id: m.aluno_id, versao: 1, valor: duas(valor),
-    status: faker.helpers.arrayElement(['lancado', 'conferido']), lancado_por: turma.docente_id,
+    status: faker.helpers.arrayElement(['lancado', 'conferido']), lancado_por: turma.docente_id, justificativa,
   });
   const por = (n, tipo) => itens.filter((i) => i.nda === n && i.tipo === tipo);
   const emAndamento = faker.number.float({ min: 0, max: 1 }) < 0.1; // ainda sem notas da 2a NDA
@@ -174,10 +183,11 @@ for (const m of matriculas) {
       lancar(it, v);
       bruto += v;
     }
-    for (const it of por(n, 'extra')) {
-      const v = faker.helpers.arrayElement([0.5, 0.5, 0.5, 0]);
-      lancar(it, v);
-      bruto += v;
+    for (const it of por(n, 'extra')) { // extra e raro: so em casos particulares, com justificativa
+      if (faker.number.float({ min: 0, max: 1 }) < 0.05) {
+        lancar(it, 0.5, 'Concedido em caso particular (dado ficticio)');
+        bruto += 0.5;
+      }
     }
     total[n] = nda(bruto);
   }

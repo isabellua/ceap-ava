@@ -329,3 +329,23 @@ Fonte: prints do Boletim de Notas, Horário e Boletim de Frequência enviados pe
 5. **Projeto de Extensão Interdisciplinar**: aparece no boletim só com "Parcial 0,00", sem NDAs. Como é avaliado?
 6. **2ª chamada nas duas NDAs ("multiplicada por 2")**: com uma única prova, como a nota entra? Ainda não modelado.
 7. Número de semestres de Ciências Contábeis (a base usa 8, suposição).
+
+---
+
+## 15. Respostas do autor às dúvidas da seção 14 (migração 0008)
+
+- **Resultado final com NDF = (NDA1 + NDA2 + NDF) / 3: confirmado.** A NDF só completa o necessário para passar, então nunca dá 10 (máximo possível com NDAs somando 13,5 e NDF 10: 7,83). Teste cobre esse caso.
+- **Carga horária:** em hora-aula (50 min). Os valores reais de cada disciplina ainda faltam (a base fictícia usa 40 e 80).
+- **Extra de 0,5:** quase nunca é usado; professor ou direção concedem em casos muito particulares. No banco: só o professor da turma ou a direção lançam, e **a justificativa é obrigatória**. Secretaria e aluno não conseguem. Importações do sistema antigo (sem usuário) ficam isentas da justificativa, porque lá ela não existe.
+- **Projeto Interdisciplinar:** vale até 3 pontos em todas as disciplinas, e o **professor de cada disciplina escolhe** o formato (apresentação, artigo ou outro) e a modalidade (individual ou grupo). Campos `formato`, `modalidade` e `descricao` no item de avaliação.
+- **Projeto de Extensão Interdisciplinar** (a disciplina que aparece no boletim com 0,00): é só o projeto. Regime próprio `PROJETO_EXTENSAO`: sem NDA, só frequência de 75%; a situação mostra `sem_nota_propria`.
+
+### Ainda aberto
+
+1. **CR**: forma de cálculo na instituição ainda não confirmada. O banco entrega o resultado final de 0 a 10.
+2. **2ª chamada nas duas NDAs ("multiplicada por 2")**: como a prova única entra. Hoje só vale uma 2ª chamada por disciplina, sem o multiplicador.
+3. **Carga horária real** por disciplina, em hora-aula.
+4. **Ciências Contábeis**: número real de semestres (a base usa 8).
+5. **Dois últimos semestres de cada curso**: regime de avaliação diferente, ainda a levantar.
+
+Testes: 98 verificações locais passaram; na nuvem, os casos novos (NDF 10, projeto de extensão, extra com e sem justificativa por docente, direção e secretaria) passaram numa transação desfeita.

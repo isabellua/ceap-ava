@@ -8,7 +8,7 @@ end $$;
 
 do $$
 declare
-  v_curso int; v_disc int; v_turma int; v_nulo int; v_n int;
+  v_curso int; v_disc int; v_turma int; v_nulo int; v_proj int; v_n int;
   v_aluno uuid := md5('teste-notas-aluno')::uuid;
   v_doc uuid := md5('teste-notas-docente')::uuid;
   ids int[]; r record; s record; ok boolean; v_aula int;
@@ -79,7 +79,11 @@ begin
     (ids[1], v_aluno, 7), (ids[2], v_aluno, 1), (ids[3], v_aluno, 1), (ids[4], v_aluno, 1), (ids[5], v_aluno, 3.5), (ids[9], v_aluno, 4.5);
   select * into s from desempenho_aluno where aluno_id = v_aluno and turma_id = v_turma;
   perform pg_temp.chk('13,5 + NDF 4,5 = 18: aprovado pela NDF', s.situacao = 'aprovado_ndf');
-  perform pg_temp.chk('media com NDF = 18 / 3 = 6,00 (divisor 3 e SUPOSICAO, confirmar)', s.media_final = 6);
+  perform pg_temp.chk('media com NDF = 18 / 3 = 6,00 (confirmado pelo autor)', s.media_final = 6);
+  insert into notas (avaliacao_id, aluno_id, versao, valor) values (ids[9], v_aluno, 2, 10);
+  select * into s from desempenho_aluno where aluno_id = v_aluno and turma_id = v_turma;
+  perform pg_temp.chk('NDF so completa o necessario: 13,5 + NDF 10 da resultado 7,83, nunca 10', s.media_final = 7.83);
+  delete from notas where aluno_id = v_aluno and avaliacao_id = ids[9] and versao = 2;
   insert into notas (avaliacao_id, aluno_id, versao, valor) values (ids[9], v_aluno, 2, 4.4);
   select * into s from desempenho_aluno where aluno_id = v_aluno and turma_id = v_turma;
   perform pg_temp.chk('13,5 + NDF 4,4 = 17,9: reprovado na NDF (usa a ultima versao da nota)', s.situacao = 'reprovado_ndf');
@@ -144,6 +148,25 @@ begin
   update aulas set horas_aula = 1 where id = v_aula;
   update frequencias set faltas = 1 where aula_id = v_aula and aluno_id = v_aluno;
   perform pg_temp.chk('dia com 1 aula: no maximo 1 falta', (select faltas from frequencias where aula_id = v_aula) = 1);
+
+  -- ===== Projeto de Extensao Interdisciplinar: sem NDA proprio, so frequencia =====
+  insert into turmas (periodo, disciplina_id, codigo, semestre, regime)
+    values ((select codigo from periodos_letivos limit 1), v_disc, '3PRJ', 3, 'PROJETO_EXTENSAO') returning id into v_proj;
+  insert into matriculas (aluno_id, turma_id) values (v_aluno, v_proj);
+  select * into s from desempenho_aluno where aluno_id = v_aluno and turma_id = v_proj;
+  perform pg_temp.chk('projeto de extensao: sem nota propria (os 3 pontos entram em cada disciplina)', s.situacao = 'sem_nota_propria' and s.media_final is null);
+  insert into aulas (turma_id, data, horas_aula) select v_proj, date '2026-09-01' + g * 7, 2 from generate_series(1, 6) g;
+  insert into frequencias (aula_id, aluno_id, faltas) select id, v_aluno, 2 from aulas where turma_id = v_proj;
+  select * into s from desempenho_aluno where aluno_id = v_aluno and turma_id = v_proj;
+  perform pg_temp.chk('projeto de extensao: 12 faltas em 40 reprova por frequencia', s.situacao = 'reprovado_frequencia');
+  insert into avaliacoes (turma_id, nome, nda, tipo, pontos_max, formato, modalidade)
+    values (v_turma, 'Projeto em grupo', 'NDA2', 'projeto_interdisciplinar', 3, 'artigo', 'grupo');
+  perform pg_temp.chk('professor define formato e modalidade do projeto', true);
+  begin
+    insert into avaliacoes (turma_id, nome, nda, tipo, pontos_max, formato) values (v_turma, 'x', 'NDA2', 'projeto_interdisciplinar', 3, 'video'); ok := false;
+  exception when others then ok := true;
+  end;
+  perform pg_temp.chk('formato fora da lista (apresentacao, artigo, outro) e recusado', ok);
 
   -- ===== regime nao cadastrado e consistencia com o gerador de dados =====
   select * into s from desempenho_aluno where aluno_id = v_aluno and turma_id = v_nulo;
