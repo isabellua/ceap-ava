@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 240" width="1600" height="240">
+  <rect width="1600" height="240" fill="#fff9c2"/>
+  <rect width="12" height="240" fill="#0143a4"/>
+  <circle cx="1400" cy="120" r="100" fill="none" stroke="#0143a4" stroke-width="20" opacity="0.2"/>
+  <circle cx="1400" cy="120" r="48" fill="#0143a4" opacity="0.2"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#0b1f3a">
+    <text x="48" y="52" font-size="20" font-weight="700" fill="#0143a4">PESQUISA</text>
+    <text x="48" y="108" font-size="40" font-weight="800">Avaliação institucional</text>
+    <text x="48" y="154" font-size="40" font-weight="800">Sua opinião conta</text>
+    <text x="48" y="204" font-size="22">Responda até 14/12 · cerca de 10 minutos</text>
+  </g>
+</svg>

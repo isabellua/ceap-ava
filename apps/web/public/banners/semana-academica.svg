@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 240" width="1600" height="240">
+  <rect width="1600" height="240" fill="#d7f0da"/>
+  <rect width="12" height="240" fill="#11ad21"/>
+  <rect x="1250" y="30" width="180" height="180" rx="14" fill="#11ad21" opacity="0.18"/>
+  <rect x="1330" y="70" width="180" height="180" rx="14" fill="#0143a4" opacity="0.14"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#0b1f3a">
+    <text x="48" y="52" font-size="20" font-weight="700" fill="#0b5a16">EVENTO</text>
+    <text x="48" y="108" font-size="40" font-weight="800">Semana Acadêmica</text>
+    <text x="48" y="154" font-size="40" font-weight="800">de Administração</text>
+    <text x="48" y="204" font-size="22">11/12 · Bloco A · oficinas e projetos</text>
+  </g>
+</svg>

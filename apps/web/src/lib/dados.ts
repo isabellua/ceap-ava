@@ -211,13 +211,14 @@ export function juntarEncontros(slots: Slot[]): Encontro[] {
 export type Aviso = {
   id: number; tipo: 'evento' | 'palestra' | 'pesquisa' | 'aviso'; titulo: string; descricao: string | null;
   data_evento: string | null; local: string | null; link_url: string | null; expira_em: string | null;
+  imagem_url: string | null; imagem_alt: string | null;
 };
 
 // Avisos ativos e dentro da validade (o banco ja filtra). Eventos ja realizados ficam de fora; os mais proximos primeiro.
 export async function getAvisos(supabase: SupabaseClient): Promise<Aviso[]> {
   const { data } = await supabase
     .from('avisos')
-    .select('id, tipo, titulo, descricao, data_evento, local, link_url, expira_em')
+    .select('id, tipo, titulo, descricao, data_evento, local, link_url, expira_em, imagem_url, imagem_alt')
     .order('criado_em', { ascending: false });
   const hoje = hojeISO();
   return ((data ?? []) as Aviso[])

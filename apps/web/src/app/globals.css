@@ -17,6 +17,9 @@
   --color-linha: #d5dce8;
   --color-linha-2: #b8c2d1;
   --color-aviso: #fff9c2;
+  /* Azul de apoio: selecao e "hoje". O royal pleno fica so para botao principal. */
+  --color-azul-suave: #e1e9f7;
+  --color-azul-borda: #aebfdf;
 
   /* Estados. O vermelho nao existe no guia, mas estado negativo precisa ser inequivoco (pedido do autor).
      Fundos claros com texto escuro para leitura boa; contraste do texto sobre o fundo acima de 7:1. */

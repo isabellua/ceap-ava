@@ -404,3 +404,10 @@ Feedback do autor: separação de menus e de funções, foco do painel e clareza
 - Avisos: tabela `avisos` (migracao 0010), visivel a todos enquanto ativo e dentro da janela; gestao por secretaria, direcao e TI. Faixa troca sozinha a cada 8 s, pausa com mouse/foco e respeita "reduzir movimento".
 - Cada disciplina tem sempre a mesma cor na grade e na faixa de disciplinas.
 - Seed `seed_horarios.sql`: horarios sem choque dentro de cada curso (aluno tem turmas de semestres diferentes).
+
+## Ajuste 3 do painel
+- Hierarquia do azul: royal pleno so em botao principal. Selecao do menu, "hoje" e aula atual usam azul suave (`azul-suave`/`azul-borda`) com texto royal.
+- Banner de imagem (palestra, evento, pesquisa) acima do horario: `avisos.imagem_url` + `imagem_alt` (migracao 0011), proporcao fina (6,67:1 no computador). Arquivos em `apps/web/public/banners/` (hoje placeholders SVG; trocar pelas artes reais da secretaria). Aviso de texto (`tipo = 'aviso'`) fica separado, em amarelo, no topo.
+- Grade: linhas de altura fixa, blocos neutros sem cor por disciplina; no celular, abas por dia (abre em hoje).
+- Cabecalho: "2026.2 · 5º ADN". Selo da disciplina: "Aprovado" (sem repetir "na NDF"; a linha de baixo explica).
+- Pendente: a base ficticia matricula o aluno em turmas de semestres diferentes; o cabecalho usa o codigo de turma mais comum (empate: o menor). Ideal: guardar semestre/turma do aluno no perfil.

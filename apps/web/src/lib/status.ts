@@ -4,11 +4,11 @@ export type Tom = 'verde' | 'amarelo' | 'vermelho' | 'neutro';
 
 export const SITUACAO: Record<string, { rotulo: string; tom: Tom; texto: string }> = {
   aprovado_direto: { rotulo: 'Aprovado', tom: 'verde', texto: 'Aprovação direta, sem NDF.' },
-  aprovado_ndf: { rotulo: 'Aprovado na NDF', tom: 'verde', texto: 'Aprovado após a prova final.' },
+  aprovado_ndf: { rotulo: 'Aprovado', tom: 'verde', texto: 'Aprovado após a prova final.' },
   apto_ndf: { rotulo: 'Faça a NDF', tom: 'amarelo', texto: 'Você está apto à prova final.' },
   em_andamento: { rotulo: 'Em andamento', tom: 'neutro', texto: 'Ainda faltam notas da 2ª NDA.' },
   reprovado_nda: { rotulo: 'Reprovado', tom: 'vermelho', texto: 'Soma das NDAs abaixo de 10.' },
-  reprovado_ndf: { rotulo: 'Reprovado na NDF', tom: 'vermelho', texto: 'Total com a NDF abaixo de 18.' },
+  reprovado_ndf: { rotulo: 'Reprovado', tom: 'vermelho', texto: 'Total com a NDF abaixo de 18.' },
   reprovado_frequencia: { rotulo: 'Reprovado por faltas', tom: 'vermelho', texto: 'Frequência abaixo de 75%.' },
   sem_nota_propria: { rotulo: 'Sem nota própria', tom: 'neutro', texto: 'Os pontos do projeto entram em cada disciplina.' },
   regra_a_definir: { rotulo: 'Regra em definição', tom: 'neutro', texto: 'A regra de avaliação deste semestre ainda será cadastrada.' },

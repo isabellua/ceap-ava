@@ -39,7 +39,7 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
             onClick={aoNavegar}
             aria-current={ativo ? 'page' : undefined}
             className={`flex min-h-11 items-center gap-3 rounded-ceap px-3 py-2.5 text-[16px] font-semibold leading-none no-underline transition-colors ${
-              ativo ? 'bg-royal text-branco' : 'text-tinta-2 hover:bg-fundo hover:text-tinta'
+              ativo ? 'bg-azul-suave text-royal shadow-[inset_4px_0_0_var(--color-royal)]' : 'text-tinta-2 hover:bg-fundo hover:text-tinta'
             }`}
           >
             <Icone size={22} weight="bold" aria-hidden="true" />
