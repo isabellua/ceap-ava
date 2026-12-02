@@ -20,7 +20,7 @@ export default async function Mensalidades() {
       ) : (
         <div className="flex flex-col gap-6">
           <div className="grid gap-6 sm:grid-cols-2">
-            <div className="flex flex-col gap-2 rounded-ceap bg-branco p-6">
+            <div className="flex flex-col gap-2 rounded-ceap border border-linha bg-branco p-6">
               <p className="t-label m-0 text-tinta-2">Em aberto</p>
               <p className="t-d3 m-0 tabular-nums text-royal">{moeda(totalAberto)}</p>
               <p className="t-t2 m-0 text-tinta-2">{emAberto.length} {emAberto.length === 1 ? 'parcela' : 'parcelas'}</p>

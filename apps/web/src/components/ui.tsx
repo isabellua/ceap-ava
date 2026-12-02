@@ -23,10 +23,12 @@ export function Selo({ tom, children }: { tom: Tom; children: ReactNode }) {
 
 export function Cabecalho({ titulo, subtitulo, acao }: { titulo: string; subtitulo?: string; acao?: ReactNode }) {
   return (
-    <header className="mb-8 flex flex-col gap-4 border-b-2 border-royal pb-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex flex-col gap-2">
-        <h1 className="t-d2 m-0 text-royal">{titulo}</h1>
-        {subtitulo && <p className="t-t1 m-0 max-w-[65ch] text-tinta-2">{subtitulo}</p>}
+    <header className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3">
+        <h1 className="titulo-pagina m-0">{titulo}</h1>
+        {/* Fio verde curto: eco da linha do logo, a unica assinatura fixa de cada pagina. */}
+        <span aria-hidden="true" className="block h-[6px] w-[56px] bg-verde" />
+        {subtitulo && <p className="t-t2 m-0 mt-1 max-w-[65ch] text-tinta-2">{subtitulo}</p>}
       </div>
       {acao}
     </header>
@@ -34,7 +36,7 @@ export function Cabecalho({ titulo, subtitulo, acao }: { titulo: string; subtitu
 }
 
 export function Cartao({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-ceap bg-branco p-6 ${className}`}>{children}</section>;
+  return <section className={`rounded-ceap border border-linha bg-branco p-6 ${className}`}>{children}</section>;
 }
 
 export function Aviso({ titulo, children }: { titulo?: string; children: ReactNode }) {
@@ -42,7 +44,7 @@ export function Aviso({ titulo, children }: { titulo?: string; children: ReactNo
     <div role="note" className="flex gap-3 rounded-ceap bg-aviso p-5">
       <Info size={24} weight="bold" aria-hidden="true" className="mt-0.5 shrink-0 text-royal" />
       <div className="flex flex-col gap-1">
-        {titulo && <p className="t-s m-0 text-royal">{titulo}</p>}
+        {titulo && <p className="t-s m-0">{titulo}</p>}
         <div className="t-t2 text-tinta">{children}</div>
       </div>
     </div>
@@ -51,8 +53,8 @@ export function Aviso({ titulo, children }: { titulo?: string; children: ReactNo
 
 export function Vazio({ titulo, children, acao }: { titulo: string; children?: ReactNode; acao?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-ceap bg-branco p-8">
-      <p className="t-s m-0 text-royal">{titulo}</p>
+    <div className="flex flex-col items-start gap-3 rounded-ceap border border-linha bg-branco p-8">
+      <p className="t-s m-0">{titulo}</p>
       {children && <div className="t-t2 max-w-[65ch] text-tinta-2">{children}</div>}
       {acao}
     </div>

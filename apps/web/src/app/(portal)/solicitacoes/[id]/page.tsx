@@ -46,7 +46,7 @@ export default async function Detalhe({ params }: { params: Promise<{ id: string
         <Aviso titulo={`Agora com: ${st.setor}`}>{st.ajuda}</Aviso>
 
         <Cartao>
-          <h2 className="t-s m-0 mb-6 text-royal">Andamento</h2>
+          <h2 className="t-s m-0 mb-6">Andamento</h2>
           <ol className="m-0 flex list-none flex-col p-0">
             {linha.map((etapa, i) => {
               const info = SOLICITACAO[etapa];
@@ -78,7 +78,7 @@ export default async function Detalhe({ params }: { params: Promise<{ id: string
 
         {s.descricao && (
           <Cartao className="flex flex-col gap-2">
-            <h2 className="t-s m-0 text-royal">Sua observação</h2>
+            <h2 className="t-s m-0">Sua observação</h2>
             <p className="t-t2 m-0 text-tinta">{s.descricao}</p>
           </Cartao>
         )}

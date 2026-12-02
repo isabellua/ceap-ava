@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { Plus, ArrowRight, Clock, MapPin } from '@phosphor-icons/react/dist/ssr';
 import { criarCliente } from '@/lib/supabase/server';
 import { getPerfil, getDisciplinas, getHorario, getMensalidades, getSolicitacoes } from '@/lib/dados';
-import { DIAS, diaDaSemanaHoje, legivel, moeda, nota, primeiroNome, saudacao, dataCurta, mesAno } from '@/lib/format';
+import { DIAS, diaDaSemanaHoje, legivel, moeda, nota, percentual, primeiroNome, saudacao, dataCurta, mesAno } from '@/lib/format';
 import { SITUACAO, SOLICITACAO, MENSALIDADE } from '@/lib/status';
-import { Cartao, FaixaVerde, Selo, Aviso } from '@/components/ui';
+import { Aviso, Cabecalho, Cartao, Selo } from '@/components/ui';
 
 export default async function Painel() {
   const supabase = await criarCliente();
@@ -19,21 +19,39 @@ export default async function Painel() {
   const abertas = solicitacoes.filter((s) => !['entregue', 'recusada', 'cancelada'].includes(s.status));
   const aptas = disciplinas.filter((d) => d.situacao === 'apto_ndf');
   const faltasRisco = disciplinas.filter((d) => d.situacao === 'reprovado_frequencia');
+  const aprovadas = disciplinas.filter((d) => d.situacao === 'aprovado_direto' || d.situacao === 'aprovado_ndf').length;
+  const menorFreq = disciplinas
+    .filter((d) => d.freq_pct !== null && d.carga_horaria_aulas)
+    .sort((a, b) => Number(a.freq_pct) - Number(b.freq_pct))[0];
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="arcos sobre-azul relative flex flex-col gap-8 overflow-hidden rounded-ceap px-6 pb-12 pt-8 text-branco sm:px-10 lg:flex-row lg:items-end lg:justify-between">
-        <div className="flex flex-col gap-2">
-          <p className="t-label m-0">Período letivo 20262</p>
-          <p className="t-d3 m-0">{saudacao()},</p>
-          <h1 className="t-d2 m-0 text-amarelo">{primeiroNome(perfil?.nome ?? 'aluno')}</h1>
-        </div>
-        <Link href="/solicitacoes/nova" className="btn btn-amarelo self-start lg:self-auto">
-          <Plus size={22} weight="bold" aria-hidden="true" />
-          Nova solicitação
-        </Link>
-        <FaixaVerde />
-      </section>
+      <Cabecalho
+        titulo={`${saudacao()}, ${primeiroNome(perfil?.nome ?? 'aluno')}`}
+        subtitulo="Seu resumo do período letivo 20262."
+        acao={
+          <Link href="/solicitacoes/nova" className="btn btn-azul self-start sm:self-auto">
+            <Plus size={22} weight="bold" aria-hidden="true" />
+            Nova solicitação
+          </Link>
+        }
+      />
+
+      {/* Resumo com numeros reais do aluno: linhas finas entre as celulas, sem caixas aninhadas */}
+      <dl className="m-0 mb-2 grid grid-cols-2 gap-px overflow-hidden rounded-ceap border border-linha bg-linha lg:grid-cols-4">
+        {[
+          { rotulo: 'Disciplinas', valor: String(disciplinas.length), detalhe: `${aprovadas} ${aprovadas === 1 ? 'aprovada' : 'aprovadas'}` },
+          { rotulo: 'Menor frequência', valor: menorFreq ? percentual(menorFreq.freq_pct) : '-', detalhe: menorFreq ? menorFreq.nome : 'sem faltas lançadas' },
+          { rotulo: 'Próximo vencimento', valor: proximaMensalidade ? dataCurta(proximaMensalidade.vencimento) : '-', detalhe: proximaMensalidade ? moeda(proximaMensalidade.valor) : 'nada em aberto' },
+          { rotulo: 'Solicitações', valor: String(abertas.length), detalhe: 'em andamento' },
+        ].map((c) => (
+          <div key={c.rotulo} className="flex flex-col gap-1 bg-branco p-5">
+            <dt className="t-t2 text-tinta-2">{c.rotulo}</dt>
+            <dd className="m-0 text-[22px] font-semibold leading-tight tabular-nums">{c.valor}</dd>
+            <dd className="t-t2 m-0 truncate text-tinta-2">{c.detalhe}</dd>
+          </div>
+        ))}
+      </dl>
 
       {(aptas.length > 0 || faltasRisco.length > 0) && (
         <Aviso titulo="Atenção">
@@ -55,9 +73,9 @@ export default async function Painel() {
       <div className="grid gap-6 lg:grid-cols-12">
         <Cartao className="flex flex-col gap-5 lg:col-span-7">
           <div className="flex items-center justify-between gap-4">
-            <h2 className="t-s m-0 text-royal">Suas disciplinas</h2>
+            <h2 className="t-s m-0">Suas disciplinas</h2>
             <Link href="/notas" className="inline-flex items-center gap-2 text-[16px] font-semibold text-royal">
-              Boletim completo <ArrowRight size={20} weight="bold" aria-hidden="true" />
+              Ver notas <ArrowRight size={20} weight="bold" aria-hidden="true" />
             </Link>
           </div>
           <ul className="m-0 flex list-none flex-col p-0">
@@ -85,7 +103,7 @@ export default async function Painel() {
 
         <div className="flex flex-col gap-6 lg:col-span-5">
           <Cartao className="flex flex-col gap-4">
-            <h2 className="t-s m-0 text-royal">{aulasHoje.length ? 'Aulas de hoje' : 'Próxima aula'}</h2>
+            <h2 className="t-s m-0">{aulasHoje.length ? 'Aulas de hoje' : 'Próxima aula'}</h2>
             {(aulasHoje.length ? aulasHoje : proxima ? [proxima] : []).map((a) => (
               <div key={`${a.turma_id}-${a.dia}-${a.inicio}`} className="flex flex-col gap-1 rounded-ceap bg-fundo p-4">
                 <p className="t-l m-0 inline-flex items-center gap-2 text-royal">
@@ -107,7 +125,7 @@ export default async function Painel() {
           </Cartao>
 
           <Cartao className="flex flex-col gap-3">
-            <h2 className="t-s m-0 text-royal">Mensalidade</h2>
+            <h2 className="t-s m-0">Mensalidade</h2>
             {proximaMensalidade ? (
               <>
                 <p className="m-0 text-[16px] font-semibold">{mesAno(proximaMensalidade.competencia)}</p>
@@ -124,7 +142,7 @@ export default async function Painel() {
           </Cartao>
 
           <Cartao className="flex flex-col gap-3">
-            <h2 className="t-s m-0 text-royal">Solicitações em andamento</h2>
+            <h2 className="t-s m-0">Solicitações em andamento</h2>
             {abertas.length === 0 ? (
               <p className="t-t2 m-0 text-tinta-2">Nada em andamento. Declarações, histórico e outros documentos começam aqui.</p>
             ) : (

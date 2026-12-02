@@ -39,10 +39,10 @@ export default async function Solicitacoes() {
               <li key={s.id}>
                 <Link
                   href={`/solicitacoes/${s.id}`}
-                  className="flex flex-col gap-4 rounded-ceap bg-branco p-6 text-tinta no-underline transition-colors hover:bg-white sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-4 rounded-ceap border border-linha bg-branco p-6 text-tinta no-underline transition-colors hover:bg-white sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex flex-col gap-1">
-                    <p className="t-s m-0 text-royal">{legivel(s.tipo.nome)}</p>
+                    <p className="t-s m-0">{legivel(s.tipo.nome)}</p>
                     <p className="t-t2 m-0 text-tinta-2">
                       Enviada em {dataHora(s.criado_em)}{s.valor > 0 ? `, taxa de ${moeda(s.valor)}` : ', sem taxa'}
                     </p>

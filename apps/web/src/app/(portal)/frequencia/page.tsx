@@ -29,10 +29,10 @@ export default async function Frequencia() {
             const doMes = (n: number) => porMes.find((f) => f.turma_id === d.turma_id && f.mes === n)?.faltas ?? 0;
 
             return (
-              <article key={d.turma_id} className="flex flex-col gap-5 rounded-ceap bg-branco p-6">
+              <article key={d.turma_id} className="flex flex-col gap-5 rounded-ceap border border-linha bg-branco p-6">
                 <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex flex-col gap-1">
-                    <h2 className="t-s m-0 text-royal">{d.nome}</h2>
+                    <h2 className="t-s m-0">{d.nome}</h2>
                     <p className="t-t2 m-0 text-tinta-2">Turma {d.codigo}</p>
                   </div>
                   <Selo tom={tom}>{rotulo}</Selo>

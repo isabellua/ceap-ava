@@ -22,13 +22,15 @@ Todas leem o banco com a sessao do proprio usuario: as regras de acesso do banco
 
 ## Identidade
 
-Segue o guia de marca "CEAP: extensao digital" (artefato do design):
+Parte do guia de marca "CEAP: extensao digital", so o que carrega identidade. O guia e referencia, nao regra literal:
 
-- Fonte unica **Sora**: 800 titulos, 600 selos e botoes, 400 leitura. Caixa-alta so em titulos e rotulos.
-- Azul Royal `#0143A4` e Amarelo `#FFF22A` levam a voz. Verde `#11AD21` so como superficie (faixa de 14 px, selo), nunca texto.
-- Raio unico de 8 px. Logo colorido sempre em selo branco sobre o azul.
-- Botao amarelo sobre azul (hover branco); sobre fundo claro, botao azul. Clique desce 1 px; foco com anel de 3 px.
+- Fonte unica **Sora** (800 titulos e numeros, 600 selos e botoes, 400 leitura). Titulos de pagina em caixa normal; caixa-alta so na entrada.
+- Azul Royal `#0143A4` e **acento**, nao fundo: botao principal, item ativo do menu, links, barras e numeros. Superficies sao neutras (`#EFEFEF` sobre `#DDE2EA`, linha fina `#D5DCE8`).
+- Amarelo `#FFF22A` so para destaque pontual (apto a NDF, "Hoje"). Verde `#11AD21` so como superficie (fio curto sob o titulo, selo "aprovado"), nunca texto.
+- Raio unico de 8 px. Logo oficial direto sobre superficie clara; selo branco so se um dia entrar sobre azul.
+- Arcos e fundo azul cheio ficam restritos a tela de entrada (momento de marca).
 - Sem vermelho (nao existe na paleta): problema = selo preto com icone e texto.
+- Botao azul sobre claro; clique desce 1 px; foco com anel de 3 px.
 
 Tokens em `src/app/globals.css`. Logos em `public/brand/` (gerados do PNG oficial; pedir o vetor para producao).
 

@@ -383,3 +383,7 @@ Testes: 98 verificações locais passaram; na nuvem, os casos novos (NDF 10, pro
 **Falta no site:** telas de docente, secretaria, direção, financeiro e TI.
 
 **Observação técnica:** o servidor do site precisa de `NODE_USE_ENV_PROXY=1` apenas neste ambiente de desenvolvimento em nuvem (rede com proxy). Não vale para produção na Vercel.
+
+### Ajuste visual (2/12/2026)
+
+Feedback do autor: a interface estava 80% boa, mas o fundo azul com arcos aparecia demais (menu, topo do painel, resumos, barra do celular) e o guia de marca era para guiar, não para seguir à risca. Mudanças: menu e barra do celular em superfície clara com o logo oficial direto e item ativo em azul; topo do painel virou título mais resumo com números reais do aluno (disciplinas, menor frequência, próximo vencimento, solicitações); títulos sem caixa-alta, com fio verde curto como assinatura; blocos "Resultado" e "Resumo" em superfície neutra; azul só como acento. Arcos e azul cheio ficaram só na tela de entrada. Regras novas descritas em `apps/web/README.md`.

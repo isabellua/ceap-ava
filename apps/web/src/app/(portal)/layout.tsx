@@ -29,7 +29,7 @@ export default async function PortalLayout({ children }: { children: React.React
   }
 
   return (
-    <div className="min-h-[100dvh] lg:grid lg:grid-cols-[288px_minmax(0,1fr)]">
+    <div className="min-h-[100dvh] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-ceap focus:bg-amarelo focus:px-4 focus:py-3 focus:font-semibold focus:text-royal">
         Pular para o conteúdo
       </a>

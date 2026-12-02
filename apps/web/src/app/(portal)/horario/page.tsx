@@ -20,9 +20,9 @@ export default async function Horario() {
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {dias.map((dia) => (
-            <section key={dia} aria-labelledby={`dia-${dia}`} className={`flex flex-col gap-4 rounded-ceap bg-branco p-6 ${dia === hoje ? 'ring-[3px] ring-royal' : ''}`}>
+            <section key={dia} aria-labelledby={`dia-${dia}`} className={`flex flex-col gap-4 rounded-ceap border border-linha bg-branco p-6 ${dia === hoje ? 'ring-[3px] ring-royal' : ''}`}>
               <div className="flex items-center justify-between gap-3">
-                <h2 id={`dia-${dia}`} className="t-s m-0 text-royal">{DIAS[dia]}</h2>
+                <h2 id={`dia-${dia}`} className="t-s m-0">{DIAS[dia]}</h2>
                 {dia === hoje && <span className="rounded-ceap bg-amarelo px-3 py-1.5 text-[16px] font-semibold leading-none text-royal">Hoje</span>}
               </div>
               <ul className="m-0 flex list-none flex-col gap-3 p-0">

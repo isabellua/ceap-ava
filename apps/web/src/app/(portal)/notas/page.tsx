@@ -36,10 +36,10 @@ function Cartao({ d }: { d: Disciplina }) {
   const segundaEm = d.segunda_chamada === null ? null : d.prova_nda1 === null ? 'NDA1' : d.prova_nda2 === null ? 'NDA2' : null;
 
   return (
-    <article className="flex flex-col gap-6 rounded-ceap bg-branco p-6">
+    <article className="flex flex-col gap-6 rounded-ceap border border-linha bg-branco p-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h2 className="t-s m-0 text-royal">{d.nome}</h2>
+          <h2 className="t-s m-0">{d.nome}</h2>
           <p className="t-t2 m-0 text-tinta-2">
             Turma {d.codigo}{d.docente ? `, prof. ${d.docente}` : ''}
           </p>
@@ -59,19 +59,21 @@ function Cartao({ d }: { d: Disciplina }) {
             <Linha rotulo="Projeto interdisciplinar" valor={nota(d.nda2 === null ? null : d.interdisciplinar)} />
             {d.extra !== null && d.extra > 0 && <Linha rotulo="Ponto extra" valor={nota(d.extra)} />}
           </Bloco>
-          <div className="sobre-azul flex flex-col gap-3 rounded-ceap bg-royal p-5 text-branco">
-            <p className="t-label m-0">Resultado</p>
+          <div className="flex flex-col gap-3 rounded-ceap bg-fundo p-5">
+            <div className="flex items-baseline justify-between gap-4">
+              <h3 className="t-label m-0 text-tinta-2">Resultado</h3>
+              {d.media_final !== null && (
+                <p className="t-d3 m-0 tabular-nums text-royal" aria-label="Resultado final">{nota(d.media_final)}</p>
+              )}
+            </div>
             <dl className="m-0 flex flex-col gap-1">
-              <div className="flex justify-between gap-4"><dt className="t-t2">Parcial (1ª + 2ª NDA)</dt><dd className="m-0 tabular-nums">{nota(d.soma_nda)}</dd></div>
-              {d.ndf !== null && <div className="flex justify-between gap-4"><dt className="t-t2">NDF</dt><dd className="m-0 tabular-nums">{nota(d.ndf)}</dd></div>}
+              <div className="flex justify-between gap-4"><dt className="t-t2 text-tinta-2">Parcial (1ª + 2ª NDA)</dt><dd className="m-0 tabular-nums">{nota(d.soma_nda)}</dd></div>
+              {d.ndf !== null && <div className="flex justify-between gap-4"><dt className="t-t2 text-tinta-2">NDF</dt><dd className="m-0 tabular-nums">{nota(d.ndf)}</dd></div>}
             </dl>
-            {d.media_final !== null && (
-              <p className="t-d3 m-0 tabular-nums text-amarelo" aria-label="Resultado final">{nota(d.media_final)}</p>
-            )}
             {d.situacao === 'apto_ndf' && d.nota_necessaria_ndf !== null && (
-              <p className="t-t2 m-0">Para passar, tire pelo menos <strong>{nota(d.nota_necessaria_ndf, 1)}</strong> na NDF.</p>
+              <p className="t-t2 m-0 rounded-ceap bg-amarelo px-3 py-2 text-royal">Para passar, tire pelo menos <strong>{nota(d.nota_necessaria_ndf, 1)}</strong> na NDF.</p>
             )}
-            {d.situacao === 'em_andamento' && <p className="t-t2 m-0">O resultado sai quando a 2ª NDA for lançada.</p>}
+            {d.situacao === 'em_andamento' && <p className="t-t2 m-0 text-tinta-2">O resultado sai quando a 2ª NDA for lançada.</p>}
           </div>
         </div>
       ) : (

@@ -7,7 +7,6 @@ import {
   House, GraduationCap, ListChecks, Clock, Wallet, ClipboardText, SignOut, List, X,
 } from '@phosphor-icons/react';
 import { sair } from '@/app/actions';
-import { FaixaVerde } from './ui-cliente';
 
 const ITENS = [
   { href: '/', rotulo: 'Painel', Icone: House },
@@ -18,12 +17,13 @@ const ITENS = [
   { href: '/solicitacoes', rotulo: 'Solicitações', Icone: ClipboardText },
 ];
 
+// Superficie clara: o logo oficial entra direto, sem selo. O azul fica so no item ativo.
 function Logo({ largura }: { largura: number }) {
   return (
-    <div className="inline-flex rounded-ceap bg-branco p-3">
+    <Link href="/" aria-label="CEAP, painel do aluno" className="inline-flex">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/logo.png" alt="CEAP, Centro de Ensino Superior do Amapá" width={largura} height={Math.round(largura * 0.523)} />
-    </div>
+    </Link>
   );
 }
 
@@ -39,11 +39,11 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
             href={href}
             onClick={aoNavegar}
             aria-current={ativo ? 'page' : undefined}
-            className={`flex min-h-12 items-center gap-3 rounded-ceap px-4 py-3 text-[16px] font-semibold leading-none no-underline transition-colors ${
-              ativo ? 'bg-amarelo text-royal' : 'text-branco hover:bg-white/10'
+            className={`flex min-h-11 items-center gap-3 rounded-ceap px-3 py-2.5 text-[16px] font-semibold leading-none no-underline transition-colors ${
+              ativo ? 'bg-royal text-branco' : 'text-tinta-2 hover:bg-fundo hover:text-tinta'
             }`}
           >
-            <Icone size={24} weight="bold" aria-hidden="true" />
+            <Icone size={22} weight="bold" aria-hidden="true" />
             {rotulo}
           </Link>
         );
@@ -52,15 +52,24 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
   );
 }
 
+function iniciais(nome: string) {
+  return nome.split(/\s+/).filter((p) => /^\p{L}/u.test(p)).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
+}
+
 function Usuario({ nome }: { nome: string }) {
   return (
-    <div className="flex flex-col gap-3 border-t border-white/30 pt-5">
-      <div className="flex flex-col gap-1">
-        <p className="t-label m-0 text-branco/80">Aluno</p>
-        <p className="m-0 text-[16px] font-semibold leading-snug text-branco">{nome}</p>
+    <div className="flex flex-col gap-3 border-t border-linha pt-4">
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-ceap bg-fundo text-[16px] font-extrabold text-royal">
+          {iniciais(nome)}
+        </span>
+        <div className="flex min-w-0 flex-col">
+          <p className="m-0 truncate text-[16px] font-semibold leading-snug">{nome}</p>
+          <p className="t-t2 m-0 text-tinta-2">Aluno</p>
+        </div>
       </div>
       <form action={sair}>
-        <button type="submit" className="btn w-full justify-start bg-white/10 text-branco hover:bg-branco hover:text-royal">
+        <button type="submit" className="btn w-full justify-start bg-transparent px-3 text-tinta-2 hover:bg-fundo hover:text-tinta">
           <SignOut size={22} weight="bold" aria-hidden="true" />
           Sair
         </button>
@@ -73,38 +82,36 @@ export function Barra({ nome }: { nome: string }) {
   const [aberto, setAberto] = useState(false);
   return (
     <>
-      {/* Computador: coluna fixa azul com arcos, logo no selo branco e faixa verde na base */}
-      <aside className="arcos sobre-azul sticky top-0 hidden h-[100dvh] flex-col justify-between overflow-y-auto px-5 pb-10 pt-8 lg:flex">
-        <div className="flex flex-col gap-8">
-          <Logo largura={188} />
+      {/* Computador: coluna clara fixa */}
+      <aside className="sticky top-0 hidden h-[100dvh] flex-col justify-between overflow-y-auto border-r border-linha bg-branco px-5 pb-6 pt-7 lg:flex">
+        <div className="flex flex-col gap-9">
+          <Logo largura={168} />
           <Navegacao />
         </div>
         <Usuario nome={nome} />
-        <FaixaVerde />
       </aside>
 
-      {/* Celular: barra no topo com menu */}
-      <header className="arcos sobre-azul sticky top-0 z-40 lg:hidden">
+      {/* Celular: barra clara no topo com menu */}
+      <header className="sticky top-0 z-40 border-b border-linha bg-branco lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
-          <Logo largura={96} />
+          <Logo largura={104} />
           <button
             type="button"
-            className="btn bg-white/10 px-3 text-branco hover:bg-branco hover:text-royal"
+            className="btn btn-contorno px-4"
             aria-expanded={aberto}
             aria-controls="menu-celular"
             onClick={() => setAberto(!aberto)}
           >
-            {aberto ? <X size={24} weight="bold" aria-hidden="true" /> : <List size={24} weight="bold" aria-hidden="true" />}
+            {aberto ? <X size={22} weight="bold" aria-hidden="true" /> : <List size={22} weight="bold" aria-hidden="true" />}
             <span>{aberto ? 'Fechar' : 'Menu'}</span>
           </button>
         </div>
         {aberto && (
-          <div id="menu-celular" className="flex max-h-[calc(100dvh-72px)] flex-col gap-6 overflow-y-auto px-4 pb-8 pt-2">
+          <div id="menu-celular" className="flex max-h-[calc(100dvh-72px)] flex-col gap-6 overflow-y-auto px-4 pb-6 pt-2">
             <Navegacao aoNavegar={() => setAberto(false)} />
             <Usuario nome={nome} />
           </div>
         )}
-        <div aria-hidden="true" className="h-[14px] bg-verde" />
       </header>
     </>
   );

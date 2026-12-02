@@ -48,6 +48,11 @@
 
 /* Escala tipografica do guia: D2, D3, S, L, T1, T2. Nada fora dela (alem do rotulo de 13 px do proprio guia). */
 @layer components {
+  /* Titulo de pagina do produto: Sora 800 em caixa normal. A caixa-alta fica para a entrada e momentos de campanha. */
+  .titulo-pagina { font-weight: 800; font-size: 30px; line-height: 1.1; color: var(--color-tinta); letter-spacing: -0.01em; }
+  @media (min-width: 640px) {
+    .titulo-pagina { font-size: 38px; }
+  }
   .t-d1 { font-weight: 800; font-size: 48px; line-height: 0.9; text-transform: uppercase; }
   .t-d2 { font-weight: 800; font-size: 32px; line-height: 0.95; text-transform: uppercase; }
   .t-d3 { font-weight: 800; font-size: 32px; line-height: 1; text-transform: uppercase; }
