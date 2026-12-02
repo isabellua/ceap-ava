@@ -411,3 +411,9 @@ Feedback do autor: separação de menus e de funções, foco do painel e clareza
 - Grade: linhas de altura fixa, blocos neutros sem cor por disciplina; no celular, abas por dia (abre em hoje).
 - Cabecalho: "2026.2 · 5º ADN". Selo da disciplina: "Aprovado" (sem repetir "na NDF"; a linha de baixo explica).
 - Pendente: a base ficticia matricula o aluno em turmas de semestres diferentes; o cabecalho usa o codigo de turma mais comum (empate: o menor). Ideal: guardar semestre/turma do aluno no perfil.
+
+## Ajuste 4 do painel e regra do celular
+- Amarelo suavizado: avisos viram cartao claro com faixa amarela fina; selo "Faça a NDF" em amarelo palido com texto escuro.
+- "Hoje": cada aula e uma linha de largura total (horario, disciplina, sala); sem espaco vazio.
+- Celular: sem menu sanduiche. Topo so com logo e sair; menu fixo embaixo (Painel, Disciplinas, Mensalidades, Solicitacoes). Menu lateral so no computador. Banner no celular tem so pontos, sem barra.
+- REGRA: o app do aluno (nativo) faz parte do que o site faz e completa com o que so o celular faz, por exemplo carteirinha digital com QR Code. A carteirinha entra no app, nao no site.

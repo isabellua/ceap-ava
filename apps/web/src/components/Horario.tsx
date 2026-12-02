@@ -31,26 +31,28 @@ export function AulasHoje({ encontros, hoje }: { encontros: Encontro[]; hoje: nu
   }
 
   return (
-    <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="m-0 flex list-none flex-col gap-2 p-0">
       {doDia.map((e) => {
         const passou = emMinutos(e.fim) <= agora;
         const rolando = emMinutos(e.inicio) <= agora && agora < emMinutos(e.fim);
         const proxima = proximaDeHoje === e;
         const estado = rolando
           ? `Agora, termina em ${emTexto(emMinutos(e.fim) - agora)}`
-          : proxima ? `Próxima aula, começa em ${emTexto(emMinutos(e.inicio) - agora)}` : passou ? 'Concluída' : 'Hoje';
+          : proxima ? `Próxima aula, começa em ${emTexto(emMinutos(e.inicio) - agora)}` : passou ? 'Concluída' : '';
         const destaque = rolando || proxima;
         return (
           <li
             key={`${e.turma_id}-${e.inicio}`}
-            className={`flex flex-col gap-2 rounded-ceap border p-4 ${destaque ? 'border-azul-borda bg-azul-suave' : 'border-linha bg-fundo'} ${passou ? 'opacity-70' : ''}`}
+            className={`grid items-center gap-x-6 gap-y-1 rounded-ceap border p-4 md:grid-cols-[190px_minmax(0,1fr)_auto] ${destaque ? 'border-azul-borda bg-azul-suave' : 'border-linha bg-fundo'} ${passou ? 'opacity-70' : ''}`}
           >
-            <p className={`m-0 text-[14px] font-semibold leading-none ${destaque ? 'text-royal' : 'text-tinta-2'}`}>{estado}</p>
             <p className="m-0 inline-flex items-center gap-2 text-[20px] font-extrabold leading-tight tabular-nums">
               <Clock size={20} weight="bold" aria-hidden="true" />
               {e.inicio} às {e.fim}
             </p>
-            <p className="m-0 text-[16px] font-semibold leading-snug">{e.disciplina}</p>
+            <div className="flex flex-col gap-1">
+              <p className="m-0 text-[16px] font-semibold leading-snug">{e.disciplina}</p>
+              {estado && <p className={`m-0 text-[14px] font-semibold leading-none ${destaque ? 'text-royal' : 'text-tinta-2'}`}>{estado}</p>}
+            </div>
             {e.sala && (
               <p className="t-t2 m-0 inline-flex items-center gap-2 text-tinta-2">
                 <MapPin size={18} weight="bold" aria-hidden="true" /> Sala {e.sala}

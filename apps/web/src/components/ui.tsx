@@ -4,7 +4,7 @@ import type { Tom } from '@/lib/status';
 
 const TONS: Record<Tom, string> = {
   verde: 'bg-verde-fundo text-verde-texto',
-  amarelo: 'bg-amarelo text-royal',
+  amarelo: 'bg-[#fff6b0] text-[#4d4400]',
   vermelho: 'bg-vermelho-fundo text-vermelho-texto',
   neutro: 'bg-fundo text-tinta-2',
 };
@@ -41,7 +41,7 @@ export function Cartao({ children, className = '' }: { children: ReactNode; clas
 
 export function Aviso({ titulo, children }: { titulo?: string; children: ReactNode }) {
   return (
-    <div role="note" className="flex gap-3 rounded-ceap bg-aviso p-5">
+    <div role="note" className="flex gap-3 rounded-ceap border border-l-4 border-linha border-l-[#e3d44a] bg-branco p-5">
       <Info size={24} weight="bold" aria-hidden="true" className="mt-0.5 shrink-0 text-royal" />
       <div className="flex flex-col gap-1">
         {titulo && <p className="t-s m-0">{titulo}</p>}

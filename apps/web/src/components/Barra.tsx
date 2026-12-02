@@ -1,10 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  House, GraduationCap, Wallet, ClipboardText, SignOut, List, X,
+  House, GraduationCap, Wallet, ClipboardText, SignOut,
 } from '@phosphor-icons/react';
 import { sair } from '@/app/actions';
 
@@ -26,7 +25,7 @@ function Logo({ largura }: { largura: number }) {
   );
 }
 
-function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
+function Navegacao() {
   const caminho = usePathname();
   return (
     <nav aria-label="Principal" className="flex flex-col gap-1">
@@ -36,13 +35,40 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
           <Link
             key={href}
             href={href}
-            onClick={aoNavegar}
             aria-current={ativo ? 'page' : undefined}
             className={`flex min-h-11 items-center gap-3 rounded-ceap px-3 py-2.5 text-[16px] font-semibold leading-none no-underline transition-colors ${
               ativo ? 'bg-azul-suave text-royal shadow-[inset_4px_0_0_var(--color-royal)]' : 'text-tinta-2 hover:bg-fundo hover:text-tinta'
             }`}
           >
             <Icone size={22} weight="bold" aria-hidden="true" />
+            {rotulo}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+// Celular: menu fixo embaixo, sempre visivel. O menu lateral e so do computador.
+function MenuInferior() {
+  const caminho = usePathname();
+  return (
+    <nav
+      aria-label="Principal"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-linha bg-branco pb-[env(safe-area-inset-bottom)] lg:hidden"
+    >
+      {ITENS.map(({ href, rotulo, Icone }) => {
+        const ativo = href === '/' ? caminho === '/' : caminho.startsWith(href);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={ativo ? 'page' : undefined}
+            className={`flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 text-[12px] font-semibold leading-none no-underline ${
+              ativo ? 'bg-azul-suave text-royal shadow-[inset_0_3px_0_var(--color-royal)]' : 'text-tinta-2'
+            }`}
+          >
+            <Icone size={24} weight={ativo ? 'fill' : 'bold'} aria-hidden="true" />
             {rotulo}
           </Link>
         );
@@ -78,7 +104,6 @@ function Usuario({ nome }: { nome: string }) {
 }
 
 export function Barra({ nome }: { nome: string }) {
-  const [aberto, setAberto] = useState(false);
   return (
     <>
       {/* Computador: coluna clara fixa */}
@@ -90,28 +115,16 @@ export function Barra({ nome }: { nome: string }) {
         <Usuario nome={nome} />
       </aside>
 
-      {/* Celular: barra clara no topo com menu */}
-      <header className="sticky top-0 z-40 border-b border-linha bg-branco lg:hidden">
-        <div className="flex items-center justify-between px-4 py-3">
-          <Logo largura={104} />
-          <button
-            type="button"
-            className="btn btn-contorno px-4"
-            aria-expanded={aberto}
-            aria-controls="menu-celular"
-            onClick={() => setAberto(!aberto)}
-          >
-            {aberto ? <X size={22} weight="bold" aria-hidden="true" /> : <List size={22} weight="bold" aria-hidden="true" />}
-            <span>{aberto ? 'Fechar' : 'Menu'}</span>
+      {/* Celular: logo e sair em cima, menu fixo embaixo */}
+      <header className="flex items-center justify-between border-b border-linha bg-branco px-4 py-3 lg:hidden">
+        <Logo largura={104} />
+        <form action={sair}>
+          <button type="submit" aria-label="Sair" className="flex size-11 items-center justify-center rounded-ceap text-tinta-2 hover:bg-fundo">
+            <SignOut size={24} weight="bold" aria-hidden="true" />
           </button>
-        </div>
-        {aberto && (
-          <div id="menu-celular" className="flex max-h-[calc(100dvh-72px)] flex-col gap-6 overflow-y-auto px-4 pb-6 pt-2">
-            <Navegacao aoNavegar={() => setAberto(false)} />
-            <Usuario nome={nome} />
-          </div>
-        )}
+        </form>
       </header>
+      <MenuInferior />
     </>
   );
 }

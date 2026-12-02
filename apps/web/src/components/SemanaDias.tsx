@@ -29,7 +29,6 @@ export function SemanaDias({ encontros, hoje }: { encontros: Encontro[]; hoje: n
             }`}
           >
             {CURTOS[d]}
-            {d === hoje && <span className="text-[11px] font-semibold">hoje</span>}
           </button>
         ))}
       </div>

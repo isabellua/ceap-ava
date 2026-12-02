@@ -34,7 +34,7 @@ export default async function PortalLayout({ children }: { children: React.React
         Pular para o conteúdo
       </a>
       <Barra nome={perfil.nome} />
-      <main id="conteudo" className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-8 lg:px-12 lg:py-12">
+      <main id="conteudo" className="mx-auto w-full max-w-[1200px] px-4 pb-28 pt-8 sm:px-8 lg:px-12 lg:py-12">
         {children}
       </main>
     </div>

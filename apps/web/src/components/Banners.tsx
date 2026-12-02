@@ -56,20 +56,31 @@ export function Banners({ lista }: { lista: Aviso[] }) {
       </div>
 
       {lista.length > 1 && (
-        <div className="flex items-center justify-end gap-1 border-t border-linha bg-branco p-0.5 sm:absolute sm:bottom-2 sm:right-2 sm:rounded-ceap sm:border-0 sm:bg-branco/90">
-          <button type="button" onClick={() => ir(-1)} aria-label="Banner anterior" className={botao}>
-            <CaretLeft size={20} weight="bold" aria-hidden="true" />
-          </button>
-          <span className="min-w-[52px] text-center text-[14px] font-semibold tabular-nums text-tinta">{i + 1} de {lista.length}</span>
-          <button type="button" onClick={() => ir(1)} aria-label="Próximo banner" className={botao}>
-            <CaretRight size={20} weight="bold" aria-hidden="true" />
-          </button>
-          {!reduzido && (
-            <button type="button" onClick={() => setTocando(!tocando)} aria-label={tocando ? 'Pausar a troca automática' : 'Retomar a troca automática'} className={botao}>
-              {tocando ? <Pause size={20} weight="bold" aria-hidden="true" /> : <Play size={20} weight="bold" aria-hidden="true" />}
+        <>
+          {/* Computador: setas, contagem e pausa sobre a imagem */}
+          <div className="absolute bottom-2 right-2 hidden items-center gap-1 rounded-ceap bg-branco/90 p-0.5 sm:flex">
+            <button type="button" onClick={() => ir(-1)} aria-label="Banner anterior" className={botao}>
+              <CaretLeft size={20} weight="bold" aria-hidden="true" />
             </button>
-          )}
-        </div>
+            <span className="min-w-[52px] text-center text-[14px] font-semibold tabular-nums text-tinta">{i + 1} de {lista.length}</span>
+            <button type="button" onClick={() => ir(1)} aria-label="Próximo banner" className={botao}>
+              <CaretRight size={20} weight="bold" aria-hidden="true" />
+            </button>
+            {!reduzido && (
+              <button type="button" onClick={() => setTocando(!tocando)} aria-label={tocando ? 'Pausar a troca automática' : 'Retomar a troca automática'} className={botao}>
+                {tocando ? <Pause size={20} weight="bold" aria-hidden="true" /> : <Play size={20} weight="bold" aria-hidden="true" />}
+              </button>
+            )}
+          </div>
+          {/* Celular: so pontos, discretos, no canto */}
+          <div className="absolute bottom-1 right-1 flex sm:hidden">
+            {lista.map((b, n) => (
+              <button key={b.id} type="button" onClick={() => setI(n)} aria-label={`Banner ${n + 1} de ${lista.length}`} aria-current={n === i} className="flex size-8 items-center justify-center">
+                <span className={`block size-2.5 rounded-full border border-tinta-2 ${n === i ? 'bg-tinta-2' : 'bg-branco/80'}`} />
+              </button>
+            ))}
+          </div>
+        </>
       )}
     </section>
   );
