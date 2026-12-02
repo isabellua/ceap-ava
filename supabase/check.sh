@@ -16,6 +16,8 @@ for f in "$HERE"/migrations/*.sql; do q -f "$f"; done
 echo "migracoes OK"
 q -f "$HERE/seed/seed.sql" >/dev/null
 q -f "$HERE/seed/seed_atividades.sql" >/dev/null
+q -f "$HERE/seed/seed_avisos.sql" >/dev/null
+q -f "$HERE/seed/seed_horarios.sql" >/dev/null
 echo "dados ficticios carregados:"
 q -t -A -F ' ' -c "select 'perfis', count(*) from perfis union all select 'matriculas', count(*) from matriculas union all select 'notas', count(*) from notas union all select 'frequencias(faltas)', count(*) from frequencias union all select 'solicitacoes', count(*) from solicitacoes union all select 'audit_log', count(*) from audit_log"
 echo "situacao dos alunos por turma:"

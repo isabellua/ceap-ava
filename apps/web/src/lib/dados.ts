@@ -168,10 +168,12 @@ export function frequenciaPorMes(aulas: Aula[]): MesFrequencia[] {
   return [...mapa.values()].sort((a, b) => a.mes - b.mes);
 }
 
-export type Encontro = { turma_id: number; dia: number; inicio: string; fim: string; disciplina: string; codigo: string; sala: string | null };
+// Uma aula de 50 min no horario (uma linha de horarios).
+export type Slot = { turma_id: number; dia: number; inicio: string; fim: string; disciplina: string; codigo: string; sala: string | null };
+// Uma disciplina no mesmo dia, com as aulas seguidas juntas (19:10 as 20:50).
+export type Encontro = Slot;
 
-// Une as aulas de 50 min seguidas da mesma turma no mesmo dia em um encontro so (19:10 as 20:50).
-export async function getHorario(supabase: SupabaseClient): Promise<Encontro[]> {
+export async function getSlots(supabase: SupabaseClient): Promise<Slot[]> {
   const { data: mat } = await supabase.from('matriculas').select('turma_id');
   const ids = (mat ?? []).map((m) => m.turma_id);
   if (ids.length === 0) return [];
@@ -181,25 +183,46 @@ export async function getHorario(supabase: SupabaseClient): Promise<Encontro[]> 
     .in('turma_id', ids)
     .order('dia_semana')
     .order('inicio');
-
-  const encontros: Encontro[] = [];
-  for (const h of data ?? []) {
+  return (data ?? []).map((h) => {
     const t = Array.isArray(h.turmas) ? h.turmas[0] : h.turmas;
     const d = t && (Array.isArray(t.disciplinas) ? t.disciplinas[0] : t.disciplinas);
-    const inicio = String(h.inicio).slice(0, 5);
-    const fim = String(h.fim).slice(0, 5);
+    return {
+      turma_id: h.turma_id, dia: h.dia_semana, inicio: String(h.inicio).slice(0, 5), fim: String(h.fim).slice(0, 5),
+      disciplina: (d as { nome: string } | undefined)?.nome ?? 'Disciplina', codigo: t?.codigo ?? '', sala: t?.sala ?? null,
+    };
+  });
+}
+
+// Une as aulas de 50 min seguidas da mesma turma no mesmo dia em um encontro so.
+export function juntarEncontros(slots: Slot[]): Encontro[] {
+  const ordenados = [...slots].sort((a, b) => a.dia - b.dia || a.inicio.localeCompare(b.inicio));
+  const encontros: Encontro[] = [];
+  for (const s of ordenados) {
     const anterior = encontros[encontros.length - 1];
-    if (anterior && anterior.turma_id === h.turma_id && anterior.dia === h.dia_semana && anterior.fim === inicio) {
-      anterior.fim = fim;
-      continue;
+    if (anterior && anterior.turma_id === s.turma_id && anterior.dia === s.dia && anterior.fim === s.inicio) {
+      anterior.fim = s.fim;
+    } else {
+      encontros.push({ ...s });
     }
-    encontros.push({
-      turma_id: h.turma_id, dia: h.dia_semana, inicio, fim,
-      disciplina: (d as { nome: string } | undefined)?.nome ?? 'Disciplina',
-      codigo: t?.codigo ?? '', sala: t?.sala ?? null,
-    });
   }
-  return encontros.sort((a, b) => a.dia - b.dia || a.inicio.localeCompare(b.inicio));
+  return encontros;
+}
+
+export type Aviso = {
+  id: number; tipo: 'evento' | 'palestra' | 'pesquisa' | 'aviso'; titulo: string; descricao: string | null;
+  data_evento: string | null; local: string | null; link_url: string | null; expira_em: string | null;
+};
+
+// Avisos ativos e dentro da validade (o banco ja filtra). Eventos ja realizados ficam de fora; os mais proximos primeiro.
+export async function getAvisos(supabase: SupabaseClient): Promise<Aviso[]> {
+  const { data } = await supabase
+    .from('avisos')
+    .select('id, tipo, titulo, descricao, data_evento, local, link_url, expira_em')
+    .order('criado_em', { ascending: false });
+  const hoje = hojeISO();
+  return ((data ?? []) as Aviso[])
+    .filter((a) => !a.data_evento || a.data_evento >= hoje)
+    .sort((a, b) => (a.data_evento ?? '9999-12-31').localeCompare(b.data_evento ?? '9999-12-31'));
 }
 
 export type Mensalidade = { id: number; competencia: string; valor: number; vencimento: string; status: string };

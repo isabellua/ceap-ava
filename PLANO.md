@@ -398,3 +398,9 @@ Feedback do autor: separação de menus e de funções, foco do painel e clareza
 - **Cores:** vermelho para estados negativos (cancelada, reprovado, atrasada, recusada) e verde-claro com texto escuro para estados bons, corrigindo a leitura ruim de "Assinado".
 - **Banco (migração 0009):** tabela `materiais` e ligação `atividades.avaliacao_id` (para mostrar a nota de cada atividade). `supabase/seed/seed_atividades.sql` gera atividades, entregas e materiais fictícios e já foi carregado na nuvem: 45 atividades (35 ligadas a nota), 934 entregas e 48 materiais. 105 verificações locais passam.
 - **Falta:** download real dos materiais e envio de entregas pelo aluno (dependem do armazenamento de arquivos).
+
+## Painel: grade da semana e avisos
+- Painel do aluno: Hoje (aulas e proxima aula) → Sua semana em grade (horarios reais 19:10, 20:00, 21:00 nas linhas, disciplinas em blocos coloridos; no celular vira lista por dia) → faixa discreta de avisos (palestra, evento, pesquisa) → Mensalidade e Solicitacoes → Suas disciplinas.
+- Avisos: tabela `avisos` (migracao 0010), visivel a todos enquanto ativo e dentro da janela; gestao por secretaria, direcao e TI. Faixa troca sozinha a cada 8 s, pausa com mouse/foco e respeita "reduzir movimento".
+- Cada disciplina tem sempre a mesma cor na grade e na faixa de disciplinas.
+- Seed `seed_horarios.sql`: horarios sem choque dentro de cada curso (aluno tem turmas de semestres diferentes).

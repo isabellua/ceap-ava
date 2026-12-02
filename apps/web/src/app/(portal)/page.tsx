@@ -1,21 +1,26 @@
 import Link from 'next/link';
 import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import { criarCliente } from '@/lib/supabase/server';
-import { getPerfil, getDisciplinas, getHorario, getMensalidades, getSolicitacoes } from '@/lib/dados';
+import { getAvisos, getDisciplinas, getMensalidades, getPerfil, getSlots, getSolicitacoes, juntarEncontros } from '@/lib/dados';
 import { diaDaSemanaHoje, dataCurta, legivel, mesAno, moeda, percentual, primeiroNome, saudacao } from '@/lib/format';
 import { metaAprovacao } from '@/lib/aprovacao';
+import { coresDasDisciplinas } from '@/lib/cores';
 import { MENSALIDADE, SITUACAO, SOLICITACAO } from '@/lib/status';
 import { Aviso, Cabecalho, Cartao, Selo } from '@/components/ui';
-import { AulasHoje, SemanaHorizontal } from '@/components/Horario';
+import { AulasHoje, GradeSemana, SemanaLista } from '@/components/Horario';
+import { Avisos } from '@/components/Avisos';
 
-// Ordem do painel (pedido do autor): aulas de hoje e proxima aula, semana, mensalidade, solicitacoes, disciplinas.
+// Ordem do painel: aulas de hoje e proxima aula, semana em grade, avisos (discretos), mensalidade,
+// solicitacoes e, por ultimo, as disciplinas em faixa horizontal.
 export default async function Painel() {
   const supabase = await criarCliente();
-  const [perfil, disciplinas, horario, mensalidades, solicitacoes] = await Promise.all([
-    getPerfil(supabase), getDisciplinas(supabase), getHorario(supabase), getMensalidades(supabase), getSolicitacoes(supabase),
+  const [perfil, disciplinas, slots, mensalidades, solicitacoes, avisos] = await Promise.all([
+    getPerfil(supabase), getDisciplinas(supabase), getSlots(supabase), getMensalidades(supabase), getSolicitacoes(supabase), getAvisos(supabase),
   ]);
 
   const hoje = diaDaSemanaHoje();
+  const encontros = juntarEncontros(slots);
+  const cores = coresDasDisciplinas([...slots.map((s) => s.turma_id), ...disciplinas.map((d) => d.turma_id)]);
   const proximaMensalidade = mensalidades.find((m) => m.status === 'aberta' || m.status === 'atrasada');
   const abertas = solicitacoes.filter((s) => !['entregue', 'recusada', 'cancelada'].includes(s.status));
   const aptas = disciplinas.filter((d) => d.situacao === 'apto_ndf');
@@ -30,13 +35,16 @@ export default async function Painel() {
       <Cartao className="flex flex-col gap-6">
         <div className="flex flex-col gap-4">
           <h2 className="t-s m-0">Hoje</h2>
-          <AulasHoje encontros={horario} hoje={hoje} />
+          <AulasHoje encontros={encontros} hoje={hoje} />
         </div>
         <div className="flex flex-col gap-4 border-t border-linha pt-6">
           <h2 className="t-s m-0">Sua semana</h2>
-          <SemanaHorizontal encontros={horario} hoje={hoje} />
+          <GradeSemana slots={slots} hoje={hoje} cores={cores} />
+          <SemanaLista encontros={encontros} hoje={hoje} cores={cores} />
         </div>
       </Cartao>
+
+      <Avisos lista={avisos} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Cartao className="flex flex-col gap-4">
@@ -100,13 +108,17 @@ export default async function Painel() {
           {disciplinas.map((d) => {
             const meta = metaAprovacao(d);
             const s = SITUACAO[d.situacao] ?? SITUACAO.em_andamento;
+            const cor = cores.get(d.turma_id);
             return (
               <li key={d.turma_id} className="w-[300px] shrink-0 snap-start">
                 <Link
                   href={`/disciplinas/${d.turma_id}`}
                   className="flex h-full flex-col gap-3 rounded-ceap border border-linha bg-branco p-5 text-tinta no-underline transition-colors hover:border-royal"
                 >
-                  <p className="m-0 text-[16px] font-semibold leading-snug">{d.nome}</p>
+                  <p className="m-0 flex items-start gap-3 text-[16px] font-semibold leading-snug">
+                    <span aria-hidden="true" className="mt-1 size-4 shrink-0 rounded-[4px] border" style={{ background: cor?.fundo, borderColor: cor?.borda }} />
+                    {d.nome}
+                  </p>
                   <div><Selo tom={s.tom}>{s.rotulo}</Selo></div>
                   <p className="t-t2 m-0 text-tinta-2">{meta.titulo}</p>
                   {d.carga_horaria_aulas ? (

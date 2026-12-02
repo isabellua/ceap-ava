@@ -206,6 +206,18 @@ begin
                 where at.avaliacao_id is not null
                   and not exists (select 1 from notas n where n.avaliacao_id = at.avaliacao_id and n.aluno_id = e.aluno_id and n.valor > 0)));
 
+  -- ===== AVISOS do painel =====
+  perform t.as(v_aluno);
+  perform t.ok('aluno ve avisos ativos e dentro da validade', (select count(*) from avisos) >= 3);
+  perform t.ok('aluno nao ve aviso expirado', (select count(*) from avisos where titulo like 'Inscrições encerradas%') = 0);
+  perform t.fails('aluno nao publica aviso', 'insert into avisos (tipo, titulo) values (''aviso'', ''x'')');
+  perform t.as(v_sec);
+  perform t.ok('secretaria ve tambem o aviso expirado', (select count(*) from avisos where titulo like 'Inscrições encerradas%') = 1);
+  insert into avisos (tipo, titulo, criado_por) values ('aviso', 'Aviso de teste', v_sec);
+  perform t.ok('secretaria publica aviso', true);
+  perform t.as(v_doc);
+  perform t.fails('docente nao publica aviso', 'insert into avisos (tipo, titulo) values (''aviso'', ''x'')');
+
   -- ===== FINANCEIRO: valores =====
   perform t.as(v_fin);
   perform t.ok('financeiro atualiza valor de taxa', t.rows(format('update tipos_solicitacao set valor = valor + 1 where id = %s', v_tp_decl)) = 1);
