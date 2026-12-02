@@ -1,15 +1,15 @@
-// Rotulos e tons dos estados. Sem vermelho: a paleta da marca nao tem. Verde = bom, amarelo = atencao/acao,
-// escuro = problema. Sempre acompanhado de texto, nunca so cor.
-export type Tom = 'verde' | 'amarelo' | 'escuro' | 'neutro';
+// Rotulos e tons dos estados. Verde = bom, amarelo = atencao ou acao do aluno, vermelho = problema,
+// neutro = em andamento. Sempre acompanhado de texto e icone, nunca so cor.
+export type Tom = 'verde' | 'amarelo' | 'vermelho' | 'neutro';
 
 export const SITUACAO: Record<string, { rotulo: string; tom: Tom; texto: string }> = {
   aprovado_direto: { rotulo: 'Aprovado', tom: 'verde', texto: 'Aprovação direta, sem NDF.' },
   aprovado_ndf: { rotulo: 'Aprovado na NDF', tom: 'verde', texto: 'Aprovado após a prova final.' },
   apto_ndf: { rotulo: 'Faça a NDF', tom: 'amarelo', texto: 'Você está apto à prova final.' },
   em_andamento: { rotulo: 'Em andamento', tom: 'neutro', texto: 'Ainda faltam notas da 2ª NDA.' },
-  reprovado_nda: { rotulo: 'Reprovado', tom: 'escuro', texto: 'Soma das NDAs abaixo de 10.' },
-  reprovado_ndf: { rotulo: 'Reprovado na NDF', tom: 'escuro', texto: 'Total com a NDF abaixo de 18.' },
-  reprovado_frequencia: { rotulo: 'Reprovado por faltas', tom: 'escuro', texto: 'Frequência abaixo de 75%.' },
+  reprovado_nda: { rotulo: 'Reprovado', tom: 'vermelho', texto: 'Soma das NDAs abaixo de 10.' },
+  reprovado_ndf: { rotulo: 'Reprovado na NDF', tom: 'vermelho', texto: 'Total com a NDF abaixo de 18.' },
+  reprovado_frequencia: { rotulo: 'Reprovado por faltas', tom: 'vermelho', texto: 'Frequência abaixo de 75%.' },
   sem_nota_propria: { rotulo: 'Sem nota própria', tom: 'neutro', texto: 'Os pontos do projeto entram em cada disciplina.' },
   regra_a_definir: { rotulo: 'Regra em definição', tom: 'neutro', texto: 'A regra de avaliação deste semestre ainda será cadastrada.' },
 };
@@ -23,14 +23,14 @@ export const SOLICITACAO: Record<string, { rotulo: string; setor: string; tom: T
   assinado: { rotulo: 'Assinado', setor: 'Secretaria', tom: 'verde', ajuda: 'A secretaria vai entregar o documento.' },
   entregue: { rotulo: 'Entregue', setor: 'Secretaria', tom: 'verde', ajuda: 'Processo concluído.' },
   pendente_aluno: { rotulo: 'Precisa da sua resposta', setor: 'Secretaria', tom: 'amarelo', ajuda: 'A secretaria precisa de algo de você: procure o atendimento.' },
-  recusada: { rotulo: 'Recusada', setor: 'Secretaria', tom: 'escuro', ajuda: 'A solicitação não foi aceita. Procure a secretaria para entender o motivo.' },
-  cancelada: { rotulo: 'Cancelada', setor: 'Aluno', tom: 'escuro', ajuda: 'Você cancelou esta solicitação.' },
+  recusada: { rotulo: 'Recusada', setor: 'Secretaria', tom: 'vermelho', ajuda: 'A solicitação não foi aceita. Procure a secretaria para entender o motivo.' },
+  cancelada: { rotulo: 'Cancelada', setor: 'Aluno', tom: 'vermelho', ajuda: 'Você cancelou esta solicitação.' },
 };
 
 export const MENSALIDADE: Record<string, { rotulo: string; tom: Tom }> = {
   paga: { rotulo: 'Paga', tom: 'verde' },
   aberta: { rotulo: 'Em aberto', tom: 'amarelo' },
-  atrasada: { rotulo: 'Atrasada', tom: 'escuro' },
+  atrasada: { rotulo: 'Atrasada', tom: 'vermelho' },
   cancelada: { rotulo: 'Cancelada', tom: 'neutro' },
 };
 

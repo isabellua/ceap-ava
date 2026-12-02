@@ -40,7 +40,7 @@ export function FormNova({ tipos }: { tipos: TipoSolicitacao[] }) {
         </div>
 
         {estado?.erro && (
-          <p role="alert" className="m-0 flex items-start gap-2 rounded-ceap bg-preto p-4 text-[16px] font-semibold leading-snug text-branco">
+          <p role="alert" className="m-0 flex items-start gap-2 rounded-ceap bg-vermelho-fundo p-4 text-[16px] font-semibold leading-snug text-vermelho-texto">
             <WarningCircle size={22} weight="bold" aria-hidden="true" className="mt-0.5 shrink-0" />
             {estado.erro}
           </p>

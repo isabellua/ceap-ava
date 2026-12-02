@@ -4,15 +4,14 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  House, GraduationCap, ListChecks, Clock, Wallet, ClipboardText, SignOut, List, X,
+  House, GraduationCap, Wallet, ClipboardText, SignOut, List, X,
 } from '@phosphor-icons/react';
 import { sair } from '@/app/actions';
 
+// Painel traz o horario; Disciplinas traz notas e frequencia. Cada coisa em um lugar so.
 const ITENS = [
   { href: '/', rotulo: 'Painel', Icone: House },
-  { href: '/notas', rotulo: 'Notas', Icone: GraduationCap },
-  { href: '/frequencia', rotulo: 'Frequência', Icone: ListChecks },
-  { href: '/horario', rotulo: 'Horário', Icone: Clock },
+  { href: '/disciplinas', rotulo: 'Disciplinas', Icone: GraduationCap },
   { href: '/mensalidades', rotulo: 'Mensalidades', Icone: Wallet },
   { href: '/solicitacoes', rotulo: 'Solicitações', Icone: ClipboardText },
 ];

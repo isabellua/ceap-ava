@@ -5,6 +5,17 @@ export function nota(valor: number | null | undefined, casas = 2): string {
   return Number(valor).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
 }
 
+// Pontos sem zeros a mais: 14, 6,5, 4,75.
+export function pontos(valor: number | null | undefined): string {
+  if (valor === null || valor === undefined) return '-';
+  return Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+}
+
+// Data de um instante (timestamptz) no fuso do Amapa.
+export function dataFuso(iso: string): string {
+  return new Date(iso).toLocaleDateString('pt-BR', { timeZone: FUSO, day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
 export function moeda(valor: number): string {
   return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
@@ -60,4 +71,20 @@ export function diaDaSemanaHoje(): number {
   return ({ Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 } as Record<string, number>)[nome];
 }
 
-export const DIAS = ['', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+// Data de hoje no fuso do Amapa ('AAAA-MM-DD') e minutos desde a meia-noite, para "agora" e "proxima aula".
+export function hojeISO(): string {
+  return new Date().toLocaleDateString('en-CA', { timeZone: FUSO });
+}
+export function minutosAgora(): number {
+  const [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: FUSO, hour: '2-digit', minute: '2-digit', hour12: false }).split(':');
+  return Number(h) * 60 + Number(m);
+}
+export function emMinutos(hhmm: string): number {
+  const [h, m] = hhmm.split(':');
+  return Number(h) * 60 + Number(m);
+}
+export function nomeMes(n: number): string {
+  return ['', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][n];
+}
+
+export const DIAS =['', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];

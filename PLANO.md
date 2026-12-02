@@ -387,3 +387,14 @@ Testes: 98 verificações locais passaram; na nuvem, os casos novos (NDF 10, pro
 ### Ajuste visual (2/12/2026)
 
 Feedback do autor: a interface estava 80% boa, mas o fundo azul com arcos aparecia demais (menu, topo do painel, resumos, barra do celular) e o guia de marca era para guiar, não para seguir à risca. Mudanças: menu e barra do celular em superfície clara com o logo oficial direto e item ativo em azul; topo do painel virou título mais resumo com números reais do aluno (disciplinas, menor frequência, próximo vencimento, solicitações); títulos sem caixa-alta, com fio verde curto como assinatura; blocos "Resultado" e "Resumo" em superfície neutra; azul só como acento. Arcos e azul cheio ficaram só na tela de entrada. Regras novas descritas em `apps/web/README.md`.
+
+### Reestruturação do aluno (2/12/2026)
+
+Feedback do autor: separação de menus e de funções, foco do painel e clareza das notas.
+
+- **Menu:** Painel, Disciplinas, Mensalidades, Solicitações. O horário mora no Painel; notas e frequência viraram uma tela só, Disciplinas. Rotas antigas redirecionam.
+- **Painel:** aulas de hoje e próxima aula primeiro (com Concluída, Agora e Próxima), semana na horizontal (lista por dia no celular), depois mensalidade, solicitações em andamento e as disciplinas em faixa horizontal. Sem botão de nova solicitação: ela só existe em Solicitações.
+- **Disciplinas:** o destaque de cada uma é "estou passando? quanto falta?": frase direta ("Tire 6,5 na NDF para passar", "Tire 8 na 2ª NDA para passar direto") e régua do parcial com as faixas reprova, faz a NDF e passa direto. Ao clicar: todas as notas (inclusive a regra do arredondamento), frequência mês a mês com as datas das faltas, atividades com a nota que o professor deu e materiais publicados (a mais recente primeiro).
+- **Cores:** vermelho para estados negativos (cancelada, reprovado, atrasada, recusada) e verde-claro com texto escuro para estados bons, corrigindo a leitura ruim de "Assinado".
+- **Banco (migração 0009):** tabela `materiais` e ligação `atividades.avaliacao_id` (para mostrar a nota de cada atividade). `supabase/seed/seed_atividades.sql` gera atividades, entregas e materiais fictícios e já foi carregado na nuvem: 45 atividades (35 ligadas a nota), 934 entregas e 48 materiais. 105 verificações locais passam.
+- **Falta:** download real dos materiais e envio de entregas pelo aluno (dependem do armazenamento de arquivos).

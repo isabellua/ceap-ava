@@ -3,13 +3,13 @@ import { CheckCircle, Clock, WarningCircle, XCircle, Info } from '@phosphor-icon
 import type { Tom } from '@/lib/status';
 
 const TONS: Record<Tom, string> = {
-  verde: 'bg-verde text-profundo',
+  verde: 'bg-verde-fundo text-verde-texto',
   amarelo: 'bg-amarelo text-royal',
-  escuro: 'bg-preto text-branco',
-  neutro: 'bg-fundo text-royal',
+  vermelho: 'bg-vermelho-fundo text-vermelho-texto',
+  neutro: 'bg-fundo text-tinta-2',
 };
 
-const ICONES = { verde: CheckCircle, amarelo: WarningCircle, escuro: XCircle, neutro: Clock };
+const ICONES = { verde: CheckCircle, amarelo: WarningCircle, vermelho: XCircle, neutro: Clock };
 
 export function Selo({ tom, children }: { tom: Tom; children: ReactNode }) {
   const Icone = ICONES[tom];

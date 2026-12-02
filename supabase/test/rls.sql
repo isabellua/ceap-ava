@@ -24,7 +24,7 @@ declare
   v_aluno uuid; v_aluno2 uuid; v_turma int; v_doc uuid; v_doc2 uuid;
   v_sec uuid; v_dir uuid; v_fin uuid; v_adm uuid;
   v_exp bigint; v_sol int; v_tp_decl int; v_t1 int; v_t2 int;
-  v_av int; v_ativ int; v_nota bigint; v_status text; v_extra int;
+  v_av int; v_ativ int; v_nota bigint; v_status text; v_extra int; v_t_out int;
 begin
   select m.aluno_id, m.turma_id into v_aluno, v_turma from matriculas m
     where exists (select 1 from avaliacoes a where a.turma_id = m.turma_id) order by m.id limit 1;
@@ -183,6 +183,28 @@ begin
   perform t.as(v_aluno);
   perform t.fails('aluno nao concede extra a si mesmo', format(
     'insert into notas (avaliacao_id, aluno_id, versao, valor, lancado_por, justificativa) values (%s, %L, 92, 0.5, %L, ''x'')', v_extra, v_aluno, v_aluno));
+
+  -- ===== MATERIAIS e atividades ligadas a nota =====
+  perform t.su();
+  select id into v_t_out from turmas t2
+    where not exists (select 1 from matriculas m where m.turma_id = t2.id and m.aluno_id = v_aluno) order by id limit 1;
+  perform t.as(v_aluno);
+  perform t.ok('aluno ve os materiais da propria disciplina', (select count(*) from materiais where turma_id = v_turma) > 0);
+  perform t.ok('aluno nao ve materiais de disciplina que nao cursa', (select count(*) from materiais where turma_id = v_t_out) = 0);
+  perform t.fails('aluno nao publica material', format('insert into materiais (turma_id, titulo, arquivo_url) values (%s, ''x'', ''x'')', v_turma));
+  perform t.as(v_doc);
+  insert into materiais (turma_id, titulo, arquivo_url, publicado_por) values (v_turma, 'Slides novos', 'ficticio://x.pdf', v_doc);
+  perform t.ok('docente publica material na propria turma', true);
+  perform t.as(v_doc2);
+  perform t.fails('outro docente nao publica material nessa turma', format('insert into materiais (turma_id, titulo, arquivo_url) values (%s, ''x'', ''x'')', v_turma));
+  perform t.su();
+  perform t.ok('cada item de atividade AVA da base tem uma atividade ligada a ele',
+    not exists (select 1 from avaliacoes a where a.tipo = 'atividade_ava'
+                and not exists (select 1 from atividades at where at.avaliacao_id = a.id)));
+  perform t.ok('so entrega quem tem nota na atividade ligada ao item',
+    not exists (select 1 from entregas e join atividades at on at.id = e.atividade_id
+                where at.avaliacao_id is not null
+                  and not exists (select 1 from notas n where n.avaliacao_id = at.avaliacao_id and n.aluno_id = e.aluno_id and n.valor > 0)));
 
   -- ===== FINANCEIRO: valores =====
   perform t.as(v_fin);

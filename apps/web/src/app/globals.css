@@ -18,6 +18,16 @@
   --color-linha-2: #b8c2d1;
   --color-aviso: #fff9c2;
 
+  /* Estados. O vermelho nao existe no guia, mas estado negativo precisa ser inequivoco (pedido do autor).
+     Fundos claros com texto escuro para leitura boa; contraste do texto sobre o fundo acima de 7:1. */
+  --color-vermelho: #c0281d;
+  --color-vermelho-fundo: #fadbd8;
+  --color-vermelho-texto: #8c1c13;
+  --color-verde-fundo: #d7f0da;
+  --color-verde-texto: #0b5a16;
+  --color-zona-vermelha: #f4b7b1;
+  --color-zona-verde: #8edb98;
+
   --radius-ceap: 8px;
 }
 

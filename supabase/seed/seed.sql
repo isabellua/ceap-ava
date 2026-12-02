@@ -230,16 +230,7 @@ select s.n,
 from sol s cross join lateral unnest(s.etapas) with ordinality as e(stage, i)
 where e.i <= s.k;
 
--- ---------- atividades e entregas ----------
-insert into atividades (turma_id, titulo, descricao, prazo, criado_por)
-select t.id, 'Atividade ' || n || ' (' || d.nome || ')', 'Descricao ficticia',
-       timestamptz '2026-11-15 23:59:00-03' + (n - 1) * interval '30 days', t.docente_id
-from turmas t join disciplinas d on d.id = t.disciplina_id cross join generate_series(1, 2) n
-order by t.id, n;
-insert into entregas (atividade_id, aluno_id, arquivo_url)
-select at.id, m.aluno_id, 'ficticio://entregas/' || m.id || '-' || at.id || '.pdf'
-from matriculas m join atividades at on at.turma_id = m.turma_id
-where pg_temp.rnd('ent:' || m.id || ':' || at.id) < 0.6;
+-- Atividades, entregas e materiais: ver seed_atividades.sql (rodar depois deste arquivo).
 
 -- ---------- fechamento ----------
 select setval(pg_get_serial_sequence('public.cursos', 'id'), (select max(id) from cursos));

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { hojeISO } from './format';
 
 // Leitura dos dados do aluno. Tudo passa pelas regras de acesso do banco: o aluno so recebe o que e dele.
 
@@ -24,13 +25,16 @@ export type Desempenho = {
   situacao: string;
 };
 
-export type Disciplina = Desempenho & {
+export type Regras = { freq_minima: number; soma_direta: number; soma_min_ndf: number; total_min: number; nda_maximo: number };
+
+export type Disciplina = Desempenho & Regras & {
   nome: string;
   codigo: string;
   semestre: number;
   docente: string | null;
-  freq_minima: number;
 };
+
+const REGRAS_PADRAO: Regras = { freq_minima: 0.75, soma_direta: 14, soma_min_ndf: 10, total_min: 18, nda_maximo: 10 };
 
 export async function getPerfil(supabase: SupabaseClient) {
   const { data: auth } = await supabase.auth.getUser();
@@ -53,10 +57,20 @@ export async function getDisciplinas(supabase: SupabaseClient): Promise<Discipli
   const { data: docs } = docIds.length
     ? await supabase.from('perfis').select('id, nome').in('id', docIds)
     : { data: [] as { id: string; nome: string }[] };
-  const { data: regimes } = await supabase.from('regimes_avaliacao').select('codigo, freq_minima');
+  const { data: regimes } = await supabase
+    .from('regimes_avaliacao')
+    .select('codigo, freq_minima, soma_nda_aprovacao_direta, soma_nda_minima_ndf, total_minimo_com_ndf, nda_maximo');
 
   const nomeDoc = new Map((docs ?? []).map((d) => [d.id, d.nome]));
-  const freqMin = new Map((regimes ?? []).map((r) => [r.codigo, Number(r.freq_minima)]));
+  const regras = new Map<string, Regras>(
+    (regimes ?? []).map((r) => [r.codigo, {
+      freq_minima: Number(r.freq_minima),
+      soma_direta: Number(r.soma_nda_aprovacao_direta ?? REGRAS_PADRAO.soma_direta),
+      soma_min_ndf: Number(r.soma_nda_minima_ndf ?? REGRAS_PADRAO.soma_min_ndf),
+      total_min: Number(r.total_minimo_com_ndf ?? REGRAS_PADRAO.total_min),
+      nda_maximo: Number(r.nda_maximo ?? REGRAS_PADRAO.nda_maximo),
+    }]),
+  );
   const porTurma = new Map((turmas ?? []).map((t) => [t.id, t]));
 
   return linhas
@@ -65,31 +79,93 @@ export async function getDisciplinas(supabase: SupabaseClient): Promise<Discipli
       const disc = Array.isArray(t?.disciplinas) ? t?.disciplinas[0] : t?.disciplinas;
       return {
         ...l,
+        ...((l.regime && regras.get(l.regime)) || REGRAS_PADRAO),
         nome: (disc as { nome: string } | undefined)?.nome ?? 'Disciplina',
         codigo: t?.codigo ?? '',
         semestre: t?.semestre ?? 0,
         docente: t?.docente_id ? (nomeDoc.get(t.docente_id) ?? null) : null,
-        freq_minima: (l.regime && freqMin.get(l.regime)) || 0.75,
       };
     })
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
-export type FaltaMes = { turma_id: number; mes: number; faltas: number };
+export type Publicacao = { turma_id: number; titulo: string; quando: string; tipo: 'material' | 'atividade' };
 
-export async function getFaltasPorMes(supabase: SupabaseClient): Promise<FaltaMes[]> {
-  const { data } = await supabase.from('frequencias').select('faltas, aulas(data, turma_id)').limit(5000);
-  const mapa = new Map<string, FaltaMes>();
-  for (const f of data ?? []) {
-    const aula = Array.isArray(f.aulas) ? f.aulas[0] : f.aulas;
-    if (!aula) continue;
-    const mes = Number(String(aula.data).slice(5, 7));
-    const chave = `${aula.turma_id}-${mes}`;
-    const atual = mapa.get(chave) ?? { turma_id: aula.turma_id, mes, faltas: 0 };
-    atual.faltas += f.faltas;
-    mapa.set(chave, atual);
+// A publicacao mais recente de cada disciplina (material ou atividade do professor).
+export async function getUltimasPublicacoes(supabase: SupabaseClient): Promise<Map<number, Publicacao>> {
+  const [{ data: mats }, { data: ativ }] = await Promise.all([
+    supabase.from('materiais').select('turma_id, titulo, publicado_em').order('publicado_em', { ascending: false }).limit(300),
+    supabase.from('atividades').select('turma_id, titulo, criado_em').order('criado_em', { ascending: false }).limit(300),
+  ]);
+  const mapa = new Map<number, Publicacao>();
+  const lista: Publicacao[] = [
+    ...(mats ?? []).map((m) => ({ turma_id: m.turma_id, titulo: m.titulo, quando: m.publicado_em, tipo: 'material' as const })),
+    ...(ativ ?? []).map((a) => ({ turma_id: a.turma_id, titulo: a.titulo, quando: a.criado_em, tipo: 'atividade' as const })),
+  ].sort((a, b) => b.quando.localeCompare(a.quando));
+  for (const p of lista) if (!mapa.has(p.turma_id)) mapa.set(p.turma_id, p);
+  return mapa;
+}
+
+export type Item = { id: number; nome: string; nda: string; tipo: string; pontos_max: number; valor: number | null };
+export type Aula = { data: string; horas_aula: number; faltas: number };
+export type Atividade = {
+  id: number; titulo: string; descricao: string | null; prazo: string; criado_em: string;
+  entregue_em: string | null; nota: number | null; pontos_max: number | null;
+};
+export type Material = { id: number; titulo: string; tipo: string; arquivo_url: string; publicado_em: string };
+
+export type Detalhe = { itens: Item[]; aulas: Aula[]; atividades: Atividade[]; materiais: Material[] };
+
+// Tudo de uma disciplina: todos os itens de nota, todas as aulas com faltas, atividades (com a nota) e materiais.
+export async function getDetalhe(supabase: SupabaseClient, turmaId: number): Promise<Detalhe> {
+  const [{ data: avals }, { data: aulasRaw }, { data: ativRaw }, { data: matRaw }] = await Promise.all([
+    supabase.from('avaliacoes').select('id, nome, nda, tipo, pontos_max').eq('turma_id', turmaId).order('id'),
+    supabase.from('aulas').select('id, data, horas_aula').eq('turma_id', turmaId).order('data'),
+    supabase.from('atividades').select('id, titulo, descricao, prazo, criado_em, avaliacao_id').eq('turma_id', turmaId).order('prazo', { ascending: false }),
+    supabase.from('materiais').select('id, titulo, tipo, arquivo_url, publicado_em').eq('turma_id', turmaId).order('publicado_em', { ascending: false }),
+  ]);
+
+  const avalIds = (avals ?? []).map((a) => a.id);
+  const aulaIds = (aulasRaw ?? []).map((a) => a.id);
+  const ativIds = (ativRaw ?? []).map((a) => a.id);
+  const [{ data: notas }, { data: faltas }, { data: entregas }] = await Promise.all([
+    avalIds.length ? supabase.from('notas_atuais').select('avaliacao_id, valor').in('avaliacao_id', avalIds) : Promise.resolve({ data: [] }),
+    aulaIds.length ? supabase.from('frequencias').select('aula_id, faltas').in('aula_id', aulaIds) : Promise.resolve({ data: [] }),
+    ativIds.length ? supabase.from('entregas').select('atividade_id, enviado_em').in('atividade_id', ativIds) : Promise.resolve({ data: [] }),
+  ]);
+
+  const notaDe = new Map((notas ?? []).map((n) => [n.avaliacao_id as number, Number(n.valor)]));
+  const faltaDe = new Map((faltas ?? []).map((f) => [f.aula_id as number, Number(f.faltas)]));
+  const entregaDe = new Map((entregas ?? []).map((e) => [e.atividade_id as number, e.enviado_em as string]));
+  const maxDe = new Map((avals ?? []).map((a) => [a.id, Number(a.pontos_max)]));
+
+  return {
+    itens: (avals ?? []).map((a) => ({ ...a, pontos_max: Number(a.pontos_max), valor: notaDe.get(a.id) ?? null })),
+    aulas: (aulasRaw ?? []).map((a) => ({ data: a.data as string, horas_aula: a.horas_aula as number, faltas: faltaDe.get(a.id) ?? 0 })),
+    atividades: (ativRaw ?? []).map((a) => ({
+      id: a.id, titulo: a.titulo, descricao: a.descricao, prazo: a.prazo, criado_em: a.criado_em,
+      entregue_em: entregaDe.get(a.id) ?? null,
+      nota: a.avaliacao_id ? (notaDe.get(a.avaliacao_id) ?? null) : null,
+      pontos_max: a.avaliacao_id ? (maxDe.get(a.avaliacao_id) ?? null) : null,
+    })),
+    materiais: (matRaw ?? []) as Material[],
+  };
+}
+
+// Aulas dadas ate hoje, por mes (em aulas de 50 min) e as faltas de cada mes.
+export type MesFrequencia = { mes: number; dadas: number; faltas: number };
+export function frequenciaPorMes(aulas: Aula[]): MesFrequencia[] {
+  const hoje = hojeISO();
+  const mapa = new Map<number, MesFrequencia>();
+  for (const a of aulas) {
+    if (a.data > hoje) continue;
+    const mes = Number(a.data.slice(5, 7));
+    const m = mapa.get(mes) ?? { mes, dadas: 0, faltas: 0 };
+    m.dadas += a.horas_aula;
+    m.faltas += a.faltas;
+    mapa.set(mes, m);
   }
-  return [...mapa.values()];
+  return [...mapa.values()].sort((a, b) => a.mes - b.mes);
 }
 
 export type Encontro = { turma_id: number; dia: number; inicio: string; fim: string; disciplina: string; codigo: string; sala: string | null };
